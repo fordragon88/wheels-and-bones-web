@@ -1,457 +1,1335 @@
-<html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
-
-print("""
-Loading Wheels & Bones from wheels_and_bones.apk
-    Pygbag Version : 0.9.3
-    Template Version : 0.9.3
-    Python  : 3.12
-    CDN URL : https://pygame-web.github.io/cdn/0.9.3/
-    Screen  : 1920x1080
-    Title   : Wheels & Bones
-    Folder  : wheels_and_bones
-    Authors : pgw
-    SPDX-License-Identifier: cookiecutter.spdx
-
-""")
-
-import sys
-import asyncio
-import platform
-import json
-from pathlib import Path
-
-# do not rename
-async def custom_site():
-    import embed
-    platform.document.body.style.background = "#7f7f7f"
-
-    platform.window.transfer.hidden = true
-    platform.window.canvas.style.visibility = "visible"
-
-
-    bundle = "wheels_and_bones"
-
-    # the C or js loader could do that but be explicit.
-    appdir = Path(f"/data/data/{bundle}") # /data/data/wheels_and_bones
-    appdir.mkdir()
-
-
-    # unpack filesystem from compressed archive into work dir
-    if platform.window.location.host.find('.itch.zone')>0:
-        import zipfile
-        async with platform.fopen("wheels_and_bones.apk?v=11f6409d8a", "rb") as archive:
-            with zipfile.ZipFile(archive) as zip_ref:
-                zip_ref.extractall(appdir.as_posix())
-    else:
-        import tarfile
-        async with platform.fopen("wheels_and_bones.tar.gz?v=00424f70aa", "rb") as archive:
-            tar = tarfile.open(fileobj=archive, mode="r:gz")
-            tar.extractall(path=appdir.as_posix(), filter='tar')
-            tar.close()
-
-    # preloader will change to work dir and prepend it to sys.path
-    platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
-
-
-    # wait preloading complete : that includes images and wasm compilation of bundled modules
-    while embed.counter()<0:
-        await asyncio.sleep(.1)
-
-    main = appdir / "assets" / "main.py"
-
-    # TODO: test for window.webkitAudioContext and block aio loop until gesture if accessing media manager play
-    # before a gesture is recorded ( touch or click )
-
-    # test/wait user media interaction
-    if not platform.window.MM.UME:
-
-        # now that apk is mounted we have access to font cache
-        # but we need to fill __file__ that is not yet set
-        __import__(__name__).__file__ = main
-
-        # now make a prompt
-        msg  = "Ready to start ! Please click/touch page"
-        platform.window.infobox.innerText = msg
-        print("\n"*4, f"    * Waiting for media user engagement. {msg} *" , "\n"*4)
-
-        while not platform.window.MM.UME:
-            await asyncio.sleep(.1)
-
-    # start async top level machinery if not started and add a console in any case if requested.
-    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
-
-    # now that apk is mounted we have access to font cache
-    # but we need to fill __file__/__name__ that are not yet set
-    __import__(__name__).__file__ = main
-
-
-    def ui_callback(pkg):
-        platform.window.infobox.innerText = f"installing {pkg}"
-
-    await shell.source(main, callback=ui_callback)
-
-    # if you don't reach that step
-    # your main.py has an infinite sync loop somewhere !
-
-    platform.window.infobox.style.display = "none"
-    platform.window.config.gui_divider = 1
-    platform.window.window_resize()
-    print("default.tmpl: done")
-
-    shell.interactive()
-
-asyncio.run( custom_site() )
-
-
-
-
-
-
-
-
-
-
-
-
-# BEGIN BLOCK
-#
-# now this is the html part you can (and should) customize
-# It is not mandatory : pygame-script when it reads the first line (also called
-# shebang ) of above code create absolute minimal widget set
-# required for running with default rules
-#
-# do not alter that comment block it is separating python code from html code
-# =============================================================================
-# --></script><head><!--
-//=============================================================================
-//
-//
-//
-//
-//
-//
-//
-
-    {%- if cookiecutter.comment != "" -%}
-{{cookiecutter.comment}}
-    {% endif %}
-
---><script type="application/javascript">
-// END BLOCK
-
-
-
-// this dict is available under PyConfig.config from __main__
-
-config = {
-    xtermjs : "1" ,
-    _sdl2 : "canvas",
-    user_canvas : 0,
-    user_canvas_managed : 0,
-    gui_divider : 2,
-    ume_block : 0,
-    can_close : 0,
-    archive : "wheels_and_bones",
-    gui_debug : 2,
-    cdn : "https://pygame-web.github.io/cdn/0.9.3/",
-    autorun : 0,
-    PYBUILD : "3.12",
-    fb_ar   :  1.77,
-    fb_width : "1920",
-    fb_height : "1080"
-}
-
-function show_infobox() {
-    infobox.style.display = "block";
-
-    // Measure box
-    const w = infobox.offsetWidth;
-    const h = infobox.offsetHeight;
-
-    // Center in viewport
-    const left = (window.innerWidth - w) / 2;
-    const top = (window.innerHeight - h) / 2;
-
-    infobox.style.left = left + "px";
-    infobox.style.top = top + "px";
-}
-
-</script>
-
-    <title>Wheels & Bones</title>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="height=device-height, initial-scale=1.0">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes"/>
-
-
-    <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
-
-    <style>
-        #status {
-            display: inline-block;
-            vertical-align: top;
-            margin-top: 20px;
-            margin-left: 30px;
-            font-weight: bold;
-            color: rgb(120, 120, 120);
-        }
-
-        #progress {
-            height: 20px;
-            width: 300px;
-        }
-
-        #infobox {
-            position: fixed; /* center relative to viewport */
-            background: green;
-            color: blue;
-            font-weight: bold;
-            padding: 12px 24px;
- /*           display: none; */
-            z-index: 999999;
-        }
-        div.emscripten { text-align: center; }
-        div.emscripten_border { border: 1px solid black; }
-        div.thick_border { border: 4px solid black; }
-
-        /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
-        /* average size of droid screen 470dp x 320dp  */
-        canvas.emscripten {
-            border: 0px none;
-            background-color: transparent;
-            width: 100%;
-            height: 100%;
-            z-index: 5;
-
-            padding: 0;
-            margin: 0 auto;
-
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-        }
-
-        body {
-            font-family: arial;
-            margin: 0;
-            padding: none;
-            background-color:powderblue;
-        }
-
-        .topright{
-           position:absolute;
-           top:0px;
-           right:0px;
-        }
-
-        .bottomright {
-            position:absolute;
-            top: 40%;
-            right: 0px;
-        }
-
-        .center {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .trinfo{
-           position: relative;
-           right: 0px;
-           border: 1px solid black;
-        }
-
-        .framed{
-           position: relative;
-           top: 150px;
-           right: 10px;
-           border: 1px solid black;
-        }
-    </style>
-
-    <script>
-/*
-        if (navigator.serviceWorker)
-            navigator.serviceWorker.register("https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js")
-        else
-            console.warn("Service workers not supported")
-*/
-    </script>
-
-    <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
-
-
-<style id="wnb-splash-css">
-  /* телефон: тап по надписи страницы не выделяет текст и не вызывает панель поиска Chrome («Touch to Search») */
-  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  input, textarea { -webkit-user-select: text; user-select: text; }
-  #wnb-splash { position: fixed; inset: 0; z-index: 999995; pointer-events: none; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end; padding-bottom: 7vh; box-sizing: border-box;
-    background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(10,8,14,.72) 100%), #1d1b24 url(splash.jpg) center / cover no-repeat;
-    color: #f0b85a; transition: opacity .7s; }
-  #wnb-splash .t { font: bold clamp(34px, 6vw, 64px) Georgia, "Times New Roman", serif; letter-spacing: 2px;
-    text-shadow: 0 2px 16px #000, 0 0 3px #000; margin-bottom: 8px; }
-  #wnb-splash .s { font: clamp(13px, 1.6vw, 17px) sans-serif; color: #ece6d4; text-shadow: 0 1px 8px #000, 0 0 2px #000;
-    margin: 0 24px 18px; text-align: center; max-width: 680px; }
-  #wnb-splash progress { width: min(460px, 80vw); height: 14px; accent-color: #e8a33d; }
-  #wnb-splash .m { font: bold 15px sans-serif; color: #f0b85a; text-shadow: 0 1px 6px #000; margin-top: 10px; min-height: 20px; }
-  #infobox { background: rgba(29, 27, 36, .94) !important; color: #f0b85a !important; border: 2px solid #e8a33d; border-radius: 12px;
-    font: bold 18px sans-serif; text-align: center; box-shadow: 0 4px 24px #000; top: 9vh !important; }
-  @media (max-height: 480px) { #wnb-splash .s { display: none; } #wnb-splash { padding-bottom: 3vh; } #wnb-splash .t { margin-bottom: 4px; } }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#18161e">
+<title>Колёса и Кости // Wheels & Bones</title>
+<!-- Страница браузерной Godot-версии «Колёс и Костей» (пресет export_presets.cfg → html/custom_html_shell).
+     Собирает godot/tools/build_web.py: он же переименовывает файлы движка и пакета с меткой версии (против кеша)
+     и правит GODOT_CONFIG. Помощники для игры (window.wnb*) — ниже, их зовёт autoload/web.gd через JavaScriptBridge. -->
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+html, body { width: 100%; height: 100%; background: #18161e; overflow: hidden; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* холст: размер ведёт страница (wnbView ниже), в левом верхнем углу, документ не раздвигает */
+#canvas { display: block; position: fixed; left: 0; top: 0; width: 100px; height: 100px; }
+#canvas:focus { outline: none; }
+/* мерка видимого окна по раскладке CSS (не по window.innerWidth/innerHeight) */
+#wnb-vp { position: fixed; left: 0; top: 0; right: 0; bottom: 0; visibility: hidden; pointer-events: none; z-index: -1; }
+/* ?fps=1: строка размеров страницы (#wnb-diag) и плашка кадров/с (#wnb-hud) — места ставит wnbMeasure ниже:
+   в чёрных полях по бокам игры, если они есть; иначе — в полях сверху/снизу; иначе узкой полосой вверху картинки, в
+   середине шапки (там нет кнопок; 30.11: внизу теперь плитки). Касания проходят сквозь (pointer-events: none). */
+#wnb-diag, #wnb-hud { position: fixed; z-index: 10001; pointer-events: none; box-sizing: border-box; padding: 1px 3px;
+  background: rgba(0,0,0,.5); color: #fff; font: 10px/1.15 Consolas, "DejaVu Sans Mono", monospace;
+  white-space: pre-wrap; overflow: hidden; word-break: break-word; }
+#wnb-load { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; padding-bottom: 8vh; box-sizing: border-box; color: #f0b85a; transition: opacity .6s;
+  background: linear-gradient(to bottom, rgba(0,0,0,0) 45%, rgba(10,8,14,.75) 100%), #1d1b24 url(splash.jpg) center / cover no-repeat; }
+#wnb-load .t { font: bold clamp(30px, 6vw, 60px) Georgia, "Times New Roman", serif; letter-spacing: 2px;
+  text-shadow: 0 2px 16px #000, 0 0 3px #000; margin-bottom: 10px; }
+#wnb-load progress { width: min(460px, 80vw); height: 14px; accent-color: #e8a33d; }
+#wnb-load .m { font: bold 15px sans-serif; color: #ece6d4; text-shadow: 0 1px 6px #000; margin-top: 10px; min-height: 20px;
+  text-align: center; padding: 0 16px; }
+#wnb-reload { display: none; margin-top: 14px; min-height: 44px; padding: 8px 24px; border: 2px solid #f0b85a;
+  border-radius: 10px; background: #2a2632; color: #f0b85a; font: bold 17px sans-serif; cursor: pointer; }
+#wnb-load .e { display: none; max-width: 640px; margin: 12px 16px 0; padding: 12px; border-radius: 8px;
+  background: #5b3943; border: 1px solid #9b3943; color: #eee; font: 14px sans-serif; text-align: center; }
+#wnb-field { position: fixed; z-index: 5; display: none; box-sizing: border-box; margin: 0; border: 0; outline: none;
+  background: transparent; color: #f2f2f2; caret-color: #7fe3ff; font-family: "DejaVu Sans", Verdana, sans-serif;
+  padding: 0 10px; -webkit-user-select: text; user-select: text; touch-action: auto; }
+#wnb-field::placeholder { color: #6a6a78; }
+/* поле комментария окна замечания (wnbText) — как wnbText game.py: многострочное, экранная клавиатура по касанию */
+#wnb-text { position: fixed; z-index: 5; display: none; box-sizing: border-box; margin: 0; resize: none; outline: none;
+  border: 1px solid #5a5868; border-radius: 8px; background: #0c0c12; color: #ecedf5; caret-color: #7fe3ff;
+  font-family: "DejaVu Sans", Verdana, sans-serif; padding: 6px 8px; -webkit-user-select: text; user-select: text;
+  touch-action: auto; }
+#wnb-live { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; }
+html, body, #canvas { overscroll-behavior: none; }
+#canvas { touch-action: none; }
+/* заслонка «поверни телефон боком» (как game.py web_setup_touch): поверх заставки загрузки и игры */
+#wnb-rotate { position: fixed; inset: 0; z-index: 9999; display: none; flex-direction: column; align-items: center;
+  justify-content: center; background: #1d1b24; color: #f0b85a; font: bold 22px sans-serif; text-align: center;
+  padding: 24px; box-sizing: border-box; touch-action: none; }
+#wnb-rotate .i { font-size: 72px; line-height: 1; }
+#wnb-rotate .m { margin-top: 12px; }
+#wnb-portrait { margin-top: 28px; min-height: 48px; padding: 10px 22px; border: 2px solid #f0b85a; border-radius: 10px;
+  background: transparent; color: #f0b85a; font: bold 18px sans-serif; cursor: pointer; }
+#wnb-full, #wnb-exitfs { position: fixed; z-index: 9998; border: 0; padding: 0; border-radius: 10px; color: #fff;
+  background: rgba(0,0,0,.45); opacity: .6; cursor: pointer; }
+#wnb-full, #wnb-exitfs.touch { left: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+  font: bold 20px sans-serif; }
+#wnb-exitfs { display: none; }
+/* компьютер: у верхнего края по центру, видна 4 с после входа в полный экран и пока указатель у самого верхнего края
+   (или на ней) — в остальное время кнопок игры не закрывает (внизу закрывала ◀ ▶ гаража) */
+#wnb-exitfs:not(.touch) { left: 50%; top: 0; transform: translateX(-50%); padding: 4px 12px; border-radius: 0 0 8px 8px;
+  background: rgba(0,0,0,.6); font: bold 13px sans-serif; opacity: .9; }
+@media (max-height: 480px) { #wnb-load { padding-bottom: 3vh; } #wnb-load .t { margin-bottom: 4px; } }
 </style>
-<script id="wnb-goatcounter" data-goatcounter="https://wheelsandbones.goatcounter.com/count" data-goatcounter-settings='{"allow_frame": true}' async src="//gc.zgo.at/count.js"></script></head>
+<script>
+// --- окружение (28.11, отзыв с iPhone: телефонный режим не включился): ОДНО правило для страницы и игры (ui.gd
+// touch()/phone() берут его отсюда). Маленький экран — меньшая сторона экрана < 600 CSS px. Телефон — маленький экран
+// И (pointer: coarse ИЛИ any-pointer: coarse ИЛИ maxTouchPoints > 0 ИЛИ User-Agent Android … Mobile) — или User-Agent
+// iPhone/iPod сам по себе. Касания (подписи «коснись», запас пальца) — pointer: coarse ИЛИ телефон. Ноутбук с сенсорным
+// экраном (pointer: fine, экран ≥ 600) — мышиный, как был. ?phone=1|0 — главнее (телефонный режим и касания).
+(function () {
+  function mm(q) { try { return !!(window.matchMedia && matchMedia(q).matches); } catch (e) { return false; } }
+  var ua = navigator.userAgent || '';
+  var e = {
+    ua: ua, iphone: /iPhone|iPod/.test(ua), ipad: /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1),
+    android: /Android/.test(ua), mobileUA: /iPhone|iPod/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua)),
+    coarse: mm('(pointer: coarse)'), fine: mm('(pointer: fine)'), anyCoarse: mm('(any-pointer: coarse)'),
+    anyFine: mm('(any-pointer: fine)'), hover: mm('(hover: hover)'), anyHover: mm('(any-hover: hover)'),
+    mtp: navigator.maxTouchPoints || 0, sw: screen.width, sh: screen.height, force: ''
+  };
+  e.small = Math.min(e.sw, e.sh) < 600;
+  e.phone = (/iPhone|iPod/.test(ua)) || (e.small && (e.coarse || e.anyCoarse || e.mtp > 0 || e.mobileUA));
+  e.touch = e.coarse || e.phone;
+  var why = [];
+  if (e.iphone) why.push('UA iPhone');
+  if (e.small) why.push('экран<600');
+  if (e.coarse) why.push('pointer:coarse');
+  if (e.anyCoarse) why.push('any-pointer:coarse');
+  if (e.mtp > 0) why.push('touchPoints ' + e.mtp);
+  if (e.mobileUA && !e.iphone) why.push('UA mobile');
+  try {
+    var q = new URLSearchParams(location.search).get('phone');
+    if (q === '1' || q === '0') { e.force = q; e.phone = q === '1'; e.touch = e.coarse || e.phone; why.push('?phone=' + q); }
+  } catch (err) {}
+  e.why = why.join(', ') || '—';
+  // iOS (iPhone, iPod, iPad, iPad «как компьютер»: Macintosh + касания): громкость <audio> из скрипта не задаётся,
+  // Web Audio по умолчанию («auto» → «ambient») глушится переключателем «Без звука» (28.11, снимки ?diag=1 с iPhone)
+  e.ios = /iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && e.mtp > 1);
+  // Audio Session API (WebKit: Safari/iOS 16.4+, «subset of the AudioSession Web API»; w3c.github.io/audio-session):
+  // type «playback» — сессия воспроизведения (как у видео и музыки), не «ambient». Только на iOS.
+  e.session = { has: !!navigator.audioSession, set: '', err: '' };
+  if (e.ios && navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; e.session.set = String(navigator.audioSession.type); }
+    catch (err) { e.session.err = String((err && err.name) || err); }
+  }
+  window.wnbEnv = e;
+})();
 
-<body><div id="wnb-splash"><div class="t">Wheels &amp; Bones</div><div class="s">Loading the workshop… about 14 MB, usually 20–40 seconds. Nothing to install — the game runs right here in your browser.</div><progress id="wnb-sp-bar" max="100" value="0"></progress><div class="m" id="wnb-sp-msg">Downloading…</div></div><script>(function(){var sp=document.getElementById("wnb-splash");function tick(){if(window.wnbState){sp.style.opacity="0";setTimeout(function(){sp.remove();},800);return;}var p=document.getElementById("progress"),st=document.getElementById("status"),ib=document.getElementById("infobox"),bar=document.getElementById("wnb-sp-bar"),msg=document.getElementById("wnb-sp-msg");if(p&&p.max&&p.value>0){bar.max=p.max;bar.value=p.value;}else{bar.removeAttribute("value");}var txt=(ib&&ib.offsetParent!==null&&ib.innerText)||(st&&st.innerText)||"";if(/Ready/i.test(txt)){txt="Ready — click or tap anywhere to start";bar.max=100;bar.value=100;}if(txt)msg.textContent=txt;setTimeout(tick,250);}tick();})();</script><script id="wnb-fit">(function(){var key="",tries=0;function bad(){var c=document.getElementById("canvas");if(!c||!c.width||!c.height||!(parseFloat(c.style.width)>0))return false;var W=window.innerWidth,H=window.innerHeight,r=c.getBoundingClientRect();if(W<50||H<50)return false;return r.left<-2||r.top<-2||r.right>W+2||r.bottom>H+2||(r.width<W-3&&r.height<H-3);}function fit(){if(typeof window_resize!=="function")return;var k=window.innerWidth+"x"+window.innerHeight;if(k!==key){key=k;tries=0;}if(bad()&&tries<3){tries++;window.wnbFitFixed=(window.wnbFitFixed||0)+1;window_resize();}}setInterval(fit,500);["orientationchange","fullscreenchange","webkitfullscreenchange"].forEach(function(e){window.addEventListener(e,function(){key="";setTimeout(fit,350);setTimeout(fit,1200);});});if(window.visualViewport)visualViewport.addEventListener("resize",function(){setTimeout(fit,350);});})();</script>
-
-    <div id="transfer" align=center>
-<!--        <div class="spinner" id='spinner'></div> -->
-        <div class="emscripten" id="status">Downloading...</div>
-        <div class="emscripten">
-            <progress value="0" max="100" id="progress"></progress>
-        </div>
-    </div>
-
-
-
-    <canvas class="emscripten" id="canvas"
-width="1px"
-height="1px"
-    oncontextmenu="event.preventDefault()" tabindex=1>
-    </canvas>
-
-    <canvas class="emscripten" id="canvas3d"
-width="1920px"
-height="1080px"
-    oncontextmenu="event.preventDefault()" tabindex=1 hidden>
-    </canvas>
-
-    <div id="infobox">Loading, please wait ...</div>
-
-    <div id=html></div>
-
-    <div id=crt  class=bottomright >
-
-        <div id="system" hidden>
-            <div class="button-container">
-                <button id="aiostop" disabled>AIO ⏏︎</button>
-                <button id="aiopaused_true" disabled>AIO ■</button>
-                <button id="aiopaused_false" disabled>AIO ▶</button>
-                <button id="pygame_mixer_music_pause" disabled>Music ■</button>
-            </div>
-
-            <div class="button-container">
-                <div id=load_min>min</div>
-                <div id=load_avg>avg</div>
-                <div id=load_max>max</div>
-              <button id="load_rst" disabled>RESET</button>
-            </div>
-
-            <div id="level">(battery level unknown)</div>
-            <div id="stateBattery">(charging state unknown)</div>
-
-        </div>
-
-        <div id=box class="emscripten_border" hidden=true>
-
-            <div id="info" class="trinfo"></div>
-
-            <iframe id="iframe" class="framed" name="iframe"
-width="470px" height="90%"
-allowtransparency="true"
-style="z-index: 10;"
-style="background: #FFFFFF;"
-frameborder="1"
-                allowfullscreen="true"
-                webkitallowfullscreen="true"
-                msallowfullscreen="true"
-                mozallowfullscreen="true"
-                sandbox="allow-same-origin allow-top-navigation allow-scripts allow-pointer-lock"
-                allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"
-                src="https://pygame-web.github.io/cdn/0.9.3/empty.html"
-                scrolling="yes">
-            </iframe>
-        </div>
-
-    </div>
-
-
-    <div id="dlg" hidden>
-        <input type="file" id="dlg_multifile" multiple accept="image/*">
-        <label for="dlg_multifile">Select files</label>
-    </div>
-
-    <div id="pyconsole">
-        <div id="terminal" tabIndex=1 align="left"></div>
-    </div>
-
-    <script type="application/javascript">
-
-    globalThis.__canvas_resized = (self, ecw, ech) => {
-        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+// --- ?diag=1 (28.11): плашка для снимка с телефона — устройство, окно, медиа-запросы, решения игры, последний ввод,
+// звук (музыка страницы и звук движка), версия. Без ?diag=1 ничего не делается. Касание по плашке — свернуть/развернуть.
+(function () {
+  var DIAG = /[?&]diag=1(&|#|$)/.test(location.search);
+  if (!DIAG) {                                       // без плашки: только учёт контекстов (wakeAll / suspend в музыке);
+                                                     // 30.11 (аудит, Б2): всегда, не только на iOS — скрытая вкладка молчит
+    var cl = window.wnbCtxs = [];
+    ['AudioContext', 'webkitAudioContext'].forEach(function (k) {
+      var O = window[k];
+      if (!O) return;
+      var W = function (o) { var c = o === undefined ? new O() : new O(o); cl.push(c); return c; };
+      W.prototype = O.prototype;
+      try { window[k] = W; } catch (err) {}
+    });
+    return;
+  }
+  // выход звука движка (28.11: эффекты молчали из-за кольца шин): анализатор на всём, что идёт в выход, пик за 2 с
+  var outp = window.wnbOut = { an: [], peak: 0, hist: [] };
+  try {
+    var oconn = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (dst) {
+      try {
+        if (dst && typeof AudioDestinationNode !== 'undefined' && dst instanceof AudioDestinationNode && !this.__wnbTap) {
+          this.__wnbTap = true;
+          var a = dst.context.createAnalyser(); a.fftSize = 1024; oconn.call(this, a); outp.an.push(a);
+        }
+      } catch (err) {}
+      return oconn.apply(this, arguments);
+    };
+    var obuf = new Float32Array(1024);
+    setInterval(function () {
+      var m = 0;
+      outp.an.forEach(function (a) { a.getFloatTimeDomainData(obuf); for (var i = 0; i < obuf.length; i++) { var v = Math.abs(obuf[i]); if (v > m) m = v; } });
+      outp.hist.push(m); if (outp.hist.length > 40) outp.hist.shift();
+      outp.peak = Math.max.apply(null, outp.hist);
+    }, 50);
+  } catch (err) {}
+  var inp = { touch: 0, mouse: 0, pointer: 0, last: '-', lastPT: '-' };
+  window.wnbInput = inp;
+  document.addEventListener('pointerdown', function (ev) { inp.pointer++; inp.last = 'pointerdown'; inp.lastPT = ev.pointerType || '?'; }, true);
+  document.addEventListener('touchstart', function () { inp.touch++; inp.last = 'touchstart'; }, true);
+  document.addEventListener('mousedown', function () { inp.mouse++; inp.last = 'mousedown'; }, true);
+  // контексты звука (движок Godot и музыка страницы): учёт созданных AudioContext — только при ?diag=1
+  var ctxs = window.wnbCtxs = [];
+  ['AudioContext', 'webkitAudioContext'].forEach(function (k) {
+    var O = window[k];
+    if (!O) return;
+    var W = function (o) { var c = o === undefined ? new O() : new O(o); ctxs.push(c); return c; };
+    W.prototype = O.prototype;
+    try { window[k] = W; } catch (err) {}
+  });
+  function short(ua) {
+    var dev = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' :
+      /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Win' : /Linux/.test(ua) ? 'Linux' : '?';
+    var br = /CriOS\/(\d+)/.exec(ua) ? 'CriOS ' + /CriOS\/(\d+)/.exec(ua)[1] : /FxiOS\/(\d+)/.exec(ua) ? 'FxiOS' :
+      /EdgA?\/(\d+)/.exec(ua) ? 'Edge' : /Firefox\/(\d+)/.exec(ua) ? 'Firefox ' + /Firefox\/(\d+)/.exec(ua)[1] :
+      /Chrome\/(\d+)/.exec(ua) ? 'Chrome ' + /Chrome\/(\d+)/.exec(ua)[1] :
+      /Version\/([\d.]+).*Safari/.exec(ua) ? 'Safari ' + /Version\/([\d.]+)/.exec(ua)[1] : '?';
+    var os = /OS (\d+)_(\d+)/.exec(ua);
+    return dev + (os ? ' iOS ' + os[1] + '.' + os[2] : '') + ' · ' + br;
+  }
+  function yn(b) { return b ? '1' : '0'; }
+  var box = null, small = false;
+  function lines() {
+    var e = window.wnbEnv || {}, vv = window.visualViewport, g = window.wnbGame || {};
+    var o = (screen.orientation && screen.orientation.type) || (typeof window.orientation === 'number' ? 'o' + window.orientation : '-');
+    var framed = false; try { framed = window.parent !== window; } catch (err) { framed = true; }
+    var fsAv = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    var fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var mi = '';
+    try { mi = window.wnbMusic ? window.wnbMusic.info() : ''; } catch (err) { mi = 'err ' + err; }
+    var cx = ctxs.map(function (c, i) {
+      return '#' + i + ' ' + c.state + ' ' + c.sampleRate + (c === (window.wnbMusicCtx && window.wnbMusicCtx()) ? ' (музыка)' : '');
+    }).join(', ') || '-';
+    var L = [
+      short(navigator.userAgent || '') + ' · platform ' + (navigator.platform || '-') + ' · touchPoints ' + (navigator.maxTouchPoints || 0),
+      'screen ' + screen.width + '×' + screen.height + ' · dpr ' + (window.devicePixelRatio || 1) + ' · inner ' +
+        innerWidth + '×' + innerHeight + ' · vv ' + (vv ? Math.round(vv.width) + '×' + Math.round(vv.height) : '-') +
+        ' · ' + o + ' · рамка ' + yn(framed) + ' · fs ' + yn(fsAv) + '/' + yn(fsOn),
+      'pointer ' + (e.coarse ? 'coarse' : e.fine ? 'fine' : 'none') + ' · any-pointer ' + (e.anyCoarse ? 'coarse' : '') +
+        (e.anyFine ? (e.anyCoarse ? '+' : '') + 'fine' : '') + ' · hover ' + yn(e.hover) + ' · any-hover ' + yn(e.anyHover),
+      'страница: phone ' + yn(e.phone) + ' touch ' + yn(e.touch) + ' (' + e.why + ') · игра: touch ' +
+        (g.touch === undefined ? '?' : yn(g.touch)) + ' phone ' + (g.phone === undefined ? '?' : yn(g.phone)) +
+        (g.why ? ' (' + g.why + ')' : ''),
+      'ввод: последний ' + inp.last + ' (' + inp.lastPT + ') · touch ' + inp.touch + ' mouse ' + inp.mouse + ' pointer ' + inp.pointer,
+      'музыка ' + mi,
+      'беззвучный режим iPhone: ' + (window.wnbSessionPath ? window.wnbSessionPath() : '?'),
+      'звук: ' + (g.vol && (g.vol.on === false || g.vol.master <= 0.001) ? 'выключен в игре' : 'включён в игре') +
+        ' · контексты ' + cx + ' · audioSession ' + (navigator.audioSession ? (navigator.audioSession.type || '?') +
+        (navigator.audioSession.state ? '/' + navigator.audioSession.state : '') : 'нет') +
+        ((window.wnbEnv && window.wnbEnv.session && window.wnbEnv.session.err) ? ' (ошибка ' + window.wnbEnv.session.err + ')' : '') +
+        ' · тихий элемент ' + (window.wnbSilent ? window.wnbSilent() : '-') +
+        (ctxs.some(function (c) { return c.state !== 'running'; }) ? ' · ВНИМАНИЕ: контекст не running' : ''),
+      'эффекты: ' + (g.sfx || '?') + ' · выход звука: пик ' + outp.peak.toFixed(3) + ' за последние 2 с (Web Audio: эффекты' +
+        (window.wnbMusic && /"mode":"(buffer|gain)"/.test(window.wnbMusic.info()) ? ' и музыка' : '') + ')',
+      'Settings.vol ' + (g.vol ? JSON.stringify(g.vol) : '?') + (g.bus ? ' · шины ' + g.bus : ''),
+      'сборка ' + (window.wnbBuild || '?') + (g.ver ? ' · ' + g.ver : '')
+    ];
+    return L.join('\n');
+  }
+  function tick() {
+    if (!box) {
+      if (!document.body) return;
+      box = document.createElement('div'); box.id = 'wnb-diagbox';
+      box.setAttribute('aria-hidden', 'true');
+      var tiny = Math.min(innerWidth, innerHeight) < 420;     // телефон в альбомной (iPhone: 607×260) — мельче и ниже
+      box.style.cssText = 'position:fixed;left:0;bottom:0;max-width:100%;z-index:10002;background:rgba(0,0,0,.72);' +
+        (tiny ? 'font-size:7px !important;line-height:1.1 !important;max-height:42% !important;' : '') +
+        'color:#9f9;font:9px/1.2 Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;word-break:break-all;' +
+        'padding:2px 4px;pointer-events:auto;touch-action:manipulation;max-height:60%;overflow:hidden';
+      box.addEventListener('click', function (ev) { small = !small; ev.stopPropagation(); tick(); });
+      box.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }, true);
+      document.body.appendChild(box);
     }
-
-    async function custom_onload(debug_hidden) {
-        // this is called before anything python is loaded
-        // make your js customization here
-        console.log(__FILE__, "custom_onload")
-
-        pyconsole.hidden = debug_hidden
-        system.hidden = debug_hidden
-        transfer.hidden = debug_hidden
-        info.hidden = debug_hidden
-        box.hidden =  debug_hidden
-
-        show_infobox()
+    var t = small ? 'diag ▸ (касание — развернуть)' : lines();
+    if (box.textContent !== t) box.textContent = t;
+  }
+  window.wnbDiagText = lines;
+  setInterval(tick, 500);
+})();
+</script>
+<script>
+// Помощники для игры. Всё, что игра зовёт из GDScript (autoload/web.gd, frames.gd, audio.gd, share_dialog.gd).
+(function () {
+  'use strict';
+  // --- сеть: кадры поворота и петли (frames/…), музыка — файлами рядом с игрой. fetch в браузере идёт параллельно
+  // и мимо игрового кадра; игра раз в кадр забирает готовое (next/take), декодирует WebP сама.
+  var net = { want: [], active: 0, max: 6, done: [], bufs: {}, dims: {}, why: {}, ok: 0, fail: 0, bytes: 0, dec: 0,
+              decMs: 0, worker: null, mode: 'worker', bad: 0, badRun: 0, timeouts: 0, inWorker: {} };
+  // Запрос, который не ответил за NET_TIMEOUT мс (сервер «повис», мобильная сеть пропала без ошибки), прерывается
+  // (AbortController) и считается сбоем этого файла — игра повторит его сама; иначе 6 зависших запросов занимали все
+  // места загрузки до конца сеанса.
+  var NET_TIMEOUT = 18000;
+  // Кадры (WebP) распаковывает фоновый поток страницы (Worker): createImageBitmap → WebGL2 → readPixels даёт
+  // RGBA как есть (без домножения на прозрачность — цвет под прозрачными пикселями не теряется, как при чтении через
+  // 2D-холст). Игре остаётся скопировать готовые пиксели и построить mipmaps — в игровом кадре втрое-вчетверо меньше
+  // работы, чем распаковка WebP в WebAssembly. Нет Worker/OffscreenCanvas/WebGL2 — игра распаковывает сама (сырые байты).
+  function workerSrc() {
+    var gl = null;
+    function viaGL(bmp) {
+      if (gl === null) {
+        try { gl = new OffscreenCanvas(1, 1).getContext('webgl2', { premultipliedAlpha: false, antialias: false }) || false; }
+        catch (e) { gl = false; }
+      }
+      if (!gl) return null;
+      var w = bmp.width, h = bmp.height, tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+      var fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      var px = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fb);
+      gl.deleteTexture(tex);
+      return px;
     }
-
-    function custom_prerun(){
-        // no python main and no (MEMFS + VFS) yet.
-        console.log(__FILE__, "custom_prerun")
-
+    onmessage = function (e) {
+      var d = e.data, t0 = performance.now();
+      createImageBitmap(new Blob([d.buf]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(function (bmp) {
+        var px = viaGL(bmp), w = bmp.width, h = bmp.height;
+        bmp.close();
+        if (!px) { postMessage({ u: d.u, w: 0, h: 0, px: d.buf, ms: 0, raw: true }, [d.buf]); return; }   // нет WebGL2
+        postMessage({ u: d.u, w: w, h: h, px: px.buffer, ms: performance.now() - t0 }, [px.buffer]);
+      }, function () {
+        postMessage({ u: d.u, w: 0, h: 0, ms: 0, bad: true });   // файл не распаковался — сбой этого файла
+      }).catch(function () { postMessage({ u: d.u, w: 0, h: 0, ms: 0, bad: true }); });
+    };
+  }
+  try {
+    if (window.Worker && window.OffscreenCanvas && window.createImageBitmap && !/[?&]decode=godot/.test(location.search)) {
+      net.worker = new Worker(URL.createObjectURL(new Blob(['(' + workerSrc + ')()'], { type: 'text/javascript' })));
+      net.worker.onmessage = function (e) {
+        var m = e.data;
+        delete net.inWorker[m.u];
+        if (m.bad) {
+          // Один битый файл — сбой файла (игра повторит, потом запасной вид), а не повод бросать фоновую распаковку.
+          // Только если подряд не распаковались файлы с разными адресами (Worker не умеет WebP) — дальше игра сама.
+          net.bufs[m.u] = null; net.why[m.u] = 'bad'; net.fail++; net.bad++;
+          if (++net.badRun >= 4) net.mode = 'godot';
+        } else {
+          net.bufs[m.u] = m.px;
+          if (m.w > 0) { net.dims[m.u] = m.w + ',' + m.h; net.dec++; net.decMs += m.ms; net.badRun = 0; }
+          else if (m.raw) net.mode = 'godot';      // в Worker нет WebGL2 — дальше игра распаковывает сама
+        }
+        net.done.push(m.u);
+      };
+      // Worker упал: отправленные в него и не вернувшиеся адреса — сбой файла (игра повторит, распакует сама); иначе
+      // они навсегда оставались «в пути» у игры (обзор 26.11, E4)
+      net.worker.onerror = function () {
+        net.worker = null; net.mode = 'godot';
+        Object.keys(net.inWorker).forEach(function (u) { net.bufs[u] = null; net.why[u] = 'net'; net.fail++; net.done.push(u); });
+        net.inWorker = {};
+      };
+    } else net.mode = 'godot';
+  } catch (e) { net.worker = null; net.mode = 'godot'; }
+  // WebP начинается с «RIFF….WEBP»: сайт с «мягкой 404» отдаёт 200 и страницу HTML — это сбой файла, а не кадр
+  function isWebp(b) {
+    if (b.byteLength < 12) return false;
+    var a = new Uint8Array(b, 0, 12);
+    return a[0] === 82 && a[1] === 73 && a[2] === 70 && a[3] === 70 && a[8] === 87 && a[9] === 69 && a[10] === 66 && a[11] === 80;
+  }
+  // 30.11 (store_nols, WebKit): страница уходит (перезагрузка, переход) — загрузки кадров прерываем сами и новых не
+  // начинаем. Иначе WebKit обрывает их при уходе и пишет в консоль «Fetch API cannot load … due to access control
+  // checks» (pageerror), даже когда отказ обработан. Вернулись (bfcache, pageshow persisted) — качаем дальше.
+  // 30.11 (внешняя проверка R1): pagehide без bfcache (iPhone: блокировка экрана, другое приложение) — страница жива и
+  // возвращается без pageshow persisted; раньше net.leaving оставался true навсегда и кадры больше не качались. Теперь
+  // качаем дальше при visibilitychange (страница видна), при ЛЮБОМ pageshow и по таймеру-страховке (страница после
+  // pagehide жива и видна). Прерванные самим уходом запросы — не сбой файла: адрес снова в начало очереди (повтор игры
+  // не тратится); тайм-аут и настоящие сбои сети — как раньше.
+  net.acs = [];                     // запросы в пути: {ac, u, end, left}
+  net.leaving = false;
+  net.leftAt = 0;
+  function resume() {
+    if (!net.leaving) return;
+    net.leaving = false;
+    pump();
+  }
+  function leave(e) {
+    net.leaving = e && e.type === 'beforeunload' && net.leaving !== true ? 'bu' : true;
+    net.leftAt = Date.now();
+    net.acs.forEach(function (s) { s.left = true; try { s.ac.abort(); } catch (x) {} });
+    // уход отменили (beforeunload без перехода) — через 3 с качаем дальше
+    if (net.leaving === 'bu') setTimeout(function () { if (net.leaving === 'bu') resume(); }, 3000);
+    else setTimeout(leftAlive, 4000);
+  }
+  // страховка после pagehide: страница всё ещё жива (её не выгрузили) и видна — качаем дальше; скрыта — ждём ещё
+  function leftAlive() {
+    if (net.leaving !== true) return;
+    if (document.visibilityState === 'visible' && Date.now() - net.leftAt >= 3500) resume();
+    else setTimeout(leftAlive, 2000);
+  }
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('beforeunload', leave);
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) resume(); });
+  function pump() {
+    while (!net.leaving && net.active < net.max && net.want.length) {
+      var u = net.want.shift();
+      net.active++;
+      // 30.11: у каждого запроса — свои контроллер и таймер (st). Раньше var tm был общим на вызов pump(): после
+      // возобновления (6 запросов за раз) завершившийся снимал таймер самого нового, а таймеры готовых срабатывали
+      // через 18 с (timeouts рос, зависший не прерывался)
+      var st = { ac: window.AbortController ? new AbortController() : null, tm: 0, end: false, left: false, u: u };
+      if (st.ac) net.acs.push(st);
+      st.tm = setTimeout(function () { if (this.ac && !this.end && !this.left) { net.timeouts++; this.ac.abort(); } }.bind(st), NET_TIMEOUT);
+      // 30.11 (store_nols, WebKit/Firefox): fetch может бросить СРАЗУ (страница уходит/перезагружается — «Fetch API
+      // cannot load … due to access control checks»). Раньше это вылетало из pump(), вызванного в последнем .then
+      // предыдущего запроса, — необработанный отказ промиса, ошибка в консоли. Теперь это обычный сбой файла (игра
+      // повторит его, если страница ещё жива), а цепочка кончается .catch — ни один отказ не остаётся без обработчика.
+      var req;
+      try { req = fetch(u, st.ac ? { signal: st.ac.signal } : undefined); }
+      catch (e) { req = Promise.reject(e); }
+      req.then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.missing = r.status === 404 || r.status === 410; throw e; }
+        return r.arrayBuffer();
+      }).then(function (b) {
+        var webp = /\.webp(\?|$)/.test(this);
+        if (webp && !isWebp(b)) { var e = new Error('not webp'); e.bad = true; throw e; }
+        net.ok++; net.bytes += b.byteLength;
+        if (net.worker && net.mode === 'worker' && webp) {
+          net.inWorker[this] = 1;
+          net.worker.postMessage({ u: this, buf: b }, [b]);
+        } else {
+          net.bufs[this] = b; net.done.push(this);
+        }
+      }.bind(u)).catch(function (e) {
+        // прервал уход со страницы (leave), а не сеть: адрес — снова первым в очередь, без сбоя и без траты повтора
+        if (this.left) { net.want.unshift(this.u); return; }
+        // why: missing — 404/410 (файла нет, повторять незачем), bad — не WebP, net — сеть/обрыв/тайм-аут
+        var u2 = this.u;
+        net.bufs[u2] = null; net.fail++; net.why[u2] = e && e.missing ? 'missing' : (e && e.bad ? 'bad' : 'net');
+        net.done.push(u2);
+      }.bind(st)).then(function () {
+        this.end = true; clearTimeout(this.tm); net.active--;
+        var i = net.acs.indexOf(this); if (i >= 0) net.acs.splice(i, 1);
+        pump();
+      }.bind(st)).catch(function () {});
     }
-
-    function custom_postrun(){
-        // python main and no VFS filesystem yet.
-        console.log(__FILE__, "custom_postrun")
-
-    }
-
-    function debug() {
-        // allow to gain access to dev tools from js console
-        // but only on desktop. difficult to reach when in iframe
-        python.config.debug = true
-        custom_onload(false)
-        Module.PyRun_SimpleString("shell.uptime()")
-        window_resize()
-    }
-
-    function info_inline(data){
-        document.getElementById("info").innerHTML = data
-    }
-
-    function info_online(url) {
-        // display info about current APK
-        fetch( url /*, options */)
-            .then((response) => response.text())
-            .then((html) => {
-                info_inline(html);
-        })
-        .catch((error) => {
-            console.warn(error);
+  }
+  window.wnbNet = {
+    get: function (u) { net.want.push(u); pump(); },
+    // готовые адреса через \n (за один вызов из игры), пусто — ничего нового
+    next: function () { var d = net.done; net.done = []; return d.join('\n'); },
+    // "ш,в" — пиксели RGBA уже распакованы фоновым потоком; "" — сырые байты файла (распаковывает игра)
+    dims: function (u) { return net.dims[u] || ''; },
+    take: function (u) { var b = net.bufs[u]; delete net.bufs[u]; delete net.dims[u]; return b ? new Uint8Array(b) : null; },
+    // почему файл не пришёл (после take с пустым ответом): 'missing' | 'bad' | 'net' | ''; забирает
+    why: function (u) { var w = net.why[u] || ''; delete net.why[u]; return w; },
+    drop: function (prefix) { net.want = net.want.filter(function (u) { return u.indexOf(prefix) !== 0; }); },
+    // проверка (web_smoke): распаковать файл тем же фоновым способом → {w, h, b64} (RGBA в base64)
+    probe: function (u) {
+      return fetch(u).then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+        return new Promise(function (res) {
+          var w = new Worker(URL.createObjectURL(new Blob(['(' + workerSrc + ')()'], { type: 'text/javascript' })));
+          w.onmessage = function (e) {
+            w.terminate();
+            var a = new Uint8Array(e.data.px), s = '';
+            for (var i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768));
+            res({ w: e.data.w, h: e.data.h, b64: btoa(s) });
+          };
+          w.postMessage({ u: u, buf: b }, [b]);
         });
+      });
+    },
+    stats: function () {
+      return JSON.stringify({ ok: net.ok, fail: net.fail, bytes: net.bytes, active: net.active, queued: net.want.length,
+        mode: net.mode, bad: net.bad, timeouts: net.timeouts, worker_decoded: net.dec, worker_ms: net.dec ? +(net.decMs / net.dec).toFixed(2) : 0 });
     }
+  };
 
-    function frame_online(url) {
-        window.frames["iframe"].location = url;
+  // --- музыка: элемент <audio> страницы. Браузер сам качает и декодирует поток (не в игровом кадре, без треска в
+  // однопоточной сборке и без распаковки всей темы в память, как сделал бы режим Sample). Играть можно только после
+  // жеста игрока: при каждом нажатии/клавише пробуем запустить, если игра хочет музыку.
+  // Громкость (уровень от игры: общая × музыка × приглушение × смена темы, 0 — звук выключен):
+  //  • уровень ≈ 0 → muted (во всех браузерах; на iPhone это единственное, что точно слушается);
+  //  • iOS (Safari и все браузеры iPhone) не даёт задавать HTMLMediaElement.volume из скрипта — запись пропускается,
+  //    чтение всегда 1. Это определяется возможностью (не по User-Agent): новый Audio(), volume = 0.5, прочитать.
+  //    Тогда звук ведётся через WebAudio: элемент → GainNode → выход, уровень — в gain. Маршрут строится только
+  //    по жесту игрока и только когда AudioContext реально «running»; иначе элемент играет напрямую (без регулировки,
+  //    но выключение через muted работает) и попытка — при следующем жесте. После createMediaElementSource элемент
+  //    звучит только через контекст: при каждом жесте и при возврате вкладки — resume(), если он не «running»
+  //    (на iOS бывает «interrupted» после звонка/блокировки).
+  //  • ?musgain=1 — вести через GainNode в любом браузере (проверка этого пути), ?musgain=0 — никогда (запасной выход).
+  var mus = { a: null, src: '', want: false, vol: 1, muted: false, ctx: null, gain: null, node: null, building: false,
+              settable: true, err: '', routes: 0, route_state: '', built_at: '' };
+  //  • ?musgain=2 (28.11, отзыв с iPhone: ползунок музыки «не работает») — третий способ без <audio>: дорожка
+  //    скачивается (fetch → decodeAudioData) и играет AudioBufferSourceNode (loop) → GainNode → выход; громкость и
+  //    тишина — в gain. В памяти — только текущая дорожка; пока новая декодируется, старая уже остановлена.
+  var qg = /[?&]musgain=([012])(&|#|$)/.exec(location.search);
+  var GAIN = qg ? qg[1] : '';
+  var IOS = !!(window.wnbEnv && window.wnbEnv.ios);
+  // 28.11: на iOS по умолчанию — буфер (?musgain=2): громкость элемента там не задаётся (проба на отсоединённом
+  // Audio() на iOS 26 врёт: «задаётся»), а буфер на iPhone собирался и играл; ?musgain=0|1|2 главнее.
+  if (!qg && IOS) GAIN = '2';
+  var BUF = GAIN === '2' && !!(window.AudioContext || window.webkitAudioContext);   // без Web Audio — элемент
+  var bf = { ctx: null, gain: null, node: null, url: '', buffer: null, token: 0, state: 'none', dur: 0, ac: null, left: false };
+  var MUS_TIMEOUT = /[?&]mustmo=(\d+)/.test(location.search) ? +/[?&]mustmo=(\d+)/.exec(location.search)[1] : 45000;
+  function bufCtx() {
+    if (bf.ctx) return bf.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { mus.err = 'no AudioContext'; return null; }
+    try {
+      bf.ctx = new AC();
+      bf.gain = bf.ctx.createGain();
+      bf.gain.gain.value = mus.vol;
+      bf.gain.connect(bf.ctx.destination);
+      bf.ctx.onstatechange = function () { if (bf.ctx.state === 'running') bufStart(); };
+    } catch (e) { mus.err = String((e && e.name) || e); }
+    return bf.ctx;
+  }
+  function bufStop() {
+    if (bf.node) { try { bf.node.stop(); } catch (e) {} try { bf.node.disconnect(); } catch (e) {} bf.node = null; }
+  }
+  function bufStart() {                                // дорожка есть, игра хочет музыку, вкладка видна, контекст жив
+    if (bf.node || !bf.buffer || !mus.want || document.hidden || !bf.ctx) { if (bf.buffer && !bf.node) bf.state = 'pending'; return; }
+    if (bf.ctx.state !== 'running') { bf.state = 'pending (' + bf.ctx.state + ')'; return; }
+    try {
+      var n = bf.ctx.createBufferSource();
+      n.buffer = bf.buffer; n.loop = true; n.connect(bf.gain); n.start(0);
+      bf.node = n; bf.state = 'playing'; bf.t0 = bf.ctx.currentTime;
+    } catch (e) { mus.err = String((e && e.name) || e); }
+  }
+  function bufPlay(u) {
+    if (!bufCtx()) return;
+    // 30.11 (аудит, Б6): дорожка не скачалась — та же тема при следующем play() качается заново
+    if (bf.url === u && bf.state !== 'error') { bufStart(); return; }
+    if (bf.url !== u) bf.retry = 0;
+    bufStop();
+    bf.buffer = null; bf.url = u; bf.dur = 0; bf.state = 'loading'; bf.left = false;
+    var tk = ++bf.token;
+    // 30.11 (внешняя проверка R9): у загрузки дорожки — тайм-аут с отменой (раньше голый fetch: «повис» — тема в
+    // 'loading' навсегда) и отмена при уходе со страницы (bufLeave); сбой — 'error', заново при следующем play()/retry()
+    var ac = window.AbortController ? new AbortController() : null;
+    bf.ac = ac;
+    var tmo = setTimeout(function () { if (ac && tk === bf.token && bf.state === 'loading') ac.abort(); }, MUS_TIMEOUT);
+    var req;
+    try { req = fetch(u, ac ? { signal: ac.signal } : undefined); } catch (e) { req = Promise.reject(e); }
+    req.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(function (ab) {
+        if (tk !== bf.token) return null;
+        return new Promise(function (res, rej) {            // Safari: decodeAudioData — и с обратным вызовом
+          var p = bf.ctx.decodeAudioData(ab, res, rej);
+          if (p && p.then) p.then(res, rej);
+        });
+      })
+      .then(function (b) {
+        clearTimeout(tmo);
+        if (!b || tk !== bf.token) return;
+        bf.buffer = b; bf.dur = b.duration; bf.state = 'decoded';
+        bufStart();
+      })
+      .catch(function (e) {
+        clearTimeout(tmo);
+        if (tk !== bf.token) return;
+        bf.state = 'error'; mus.err = String((e && (e.message || e.name)) || e);
+        if (bf.left) return;                            // ушли со страницы — заново при возврате (bufRetry)
+        if (!bf.retry) {                                // и одна попытка сама через 4 с (сеть могла вернуться)
+          bf.retry = 1;
+          setTimeout(function () { if (bf.url === u && bf.state === 'error' && mus.want) bufPlay(u); }, 4000);
+        }
+      });
+  }
+  // дорожка не скачалась (сбой, тайм-аут, уход со страницы) — ещё раз: при входе на экран с той же темой (игра зовёт
+  // wnbMusic.retry, Audio.scene) и при возврате на страницу
+  function bufRetry() {
+    if (BUF && mus.want && bf.url && bf.state === 'error') bufPlay(bf.url);
+  }
+  window.addEventListener('pagehide', function () {
+    if (bf.ac && bf.state === 'loading') { bf.left = true; try { bf.ac.abort(); } catch (e) {} }
+  });
+  // «громкость элемента задаётся»: iOS — нет, какой бы ни была проба; иначе — проба на новом Audio() и проверка у
+  // настоящего элемента после каждой установки (applyVol: расхождение > 0,01 → нет, дальше — через GainNode)
+  try { var probeA = new Audio(); probeA.volume = 0.5; mus.settable = Math.abs(probeA.volume - 0.5) < 0.01; }
+  catch (e) { mus.settable = false; }
+  if (IOS) mus.settable = false;
+  function wantGain() { return GAIN === '1' || (GAIN !== '0' && !mus.settable); }
+  function el() {
+    if (!mus.a) { mus.a = new Audio(); mus.a.loop = true; mus.a.preload = 'auto'; applyVol(); }
+    return mus.a;
+  }
+  function applyVol() {
+    var v = mus.vol, off = v <= 0.0001;
+    mus.muted = off;
+    var a = mus.a;
+    if (a) { try { if (a.muted !== off) a.muted = off; } catch (e) {} }
+    if (mus.gain) {
+      try {
+        var g = mus.gain.gain, t = mus.ctx.currentTime;
+        if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+        else { var cur = g.value; g.cancelScheduledValues(t); g.setValueAtTime(cur, t); }
+        g.setTargetAtTime(v, t, 0.03);              // ~0,1 с до уровня — без щелчка
+      } catch (e) { try { mus.gain.gain.value = v; } catch (e2) {} }
+    } else if (a && mus.settable) {
+      try {
+        a.volume = v;
+        if (Math.abs(a.volume - v) > 0.01) { mus.settable = false; mus.err = 'volume не задаётся (' + a.volume + ')'; }
+      } catch (e) {}
     }
+    if (bf.gain) {
+      try {
+        var bg = bf.gain.gain, bt = bf.ctx.currentTime;
+        bg.cancelScheduledValues(bt); bg.setValueAtTime(bg.value, bt); bg.setTargetAtTime(v, bt, 0.03);
+      } catch (e) { try { bf.gain.gain.value = v; } catch (e2) {} }
+    }
+  }
+  // контекст поднять, если он «suspended»/«interrupted» (жест игрока, возврат вкладки)
+  function wake() {
+    if (bf.ctx && bf.ctx.state !== 'running' && bf.ctx.state !== 'closed') {
+      try { var bp = bf.ctx.resume(); if (bp && bp.then) bp.then(bufStart, function () {}); } catch (e) {}
+    }
+    var c = mus.ctx;
+    if (c && c.state !== 'running' && c.state !== 'closed') {
+      try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
+  function build() {                                   // контекст уже «running»: элемент → усиление → выход
+    if (mus.gain || !mus.a || !mus.ctx || mus.ctx.state !== 'running') return;
+    try {
+      var c = mus.ctx, node = c.createMediaElementSource(mus.a), g = c.createGain();
+      g.gain.value = mus.vol;
+      node.connect(g); g.connect(c.destination);
+      mus.node = node; mus.gain = g; mus.built_at = 'route ' + mus.routes;
+      try { mus.a.volume = 1; } catch (e) {}           // уровень теперь в gain (где volume задаётся — без двойного)
+      applyVol();
+    } catch (e) { mus.err = String((e && e.name) || e); }
+  }
+  // только из жеста игрока
+  function route() {
+    if (mus.gain || mus.building || !mus.a || !wantGain()) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { mus.err = 'no AudioContext'; return; }
+    try {
+      if (!mus.ctx) {
+        mus.ctx = new AC();
+        // 28.11: контекст поднялся позже (iOS: resume() по жесту, «interrupted» → «running») — собрать маршрут тогда
+        mus.ctx.onstatechange = function () { if (mus.ctx.state === 'running' && !mus.gain && mus.a) build(); };
+      }
+      mus.routes++;
+      mus.route_state = mus.ctx.state;
+      if (mus.ctx.state === 'running') { build(); return; }
+      var p = mus.ctx.resume();
+      if (p && p.then) {
+        mus.building = true;
+        p.then(function () { mus.building = false; build(); },
+               function (e) { mus.building = false; mus.err = String((e && e.name) || e); });
+      }
+    } catch (e) { mus.building = false; mus.err = String((e && e.name) || e); }
+  }
+  function tryPlay() {
+    if (BUF) { bufStart(); return; }
+    if (mus.want && mus.a && mus.a.paused && !document.hidden) {
+      try { var p = mus.a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
+  // iOS без navigator.audioSession: тихий зацикленный <audio> (беззвучный WAV), запущенный жестом, держит аудиосессию
+  // в режиме воспроизведения — Web Audio (буфер музыки, эффекты движка) не глушится переключателем «Без звука».
+  var sil = { a: null, want: false, err: '' };
+  function silentWav() {
+    var n = 4000, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), i;
+    function w(o, t) { for (i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); }
+    w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true);
+    d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true);
+    d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
+    var u = new Uint8Array(b), s = '';
+    for (i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+    return 'data:audio/wav;base64,' + btoa(s);
+  }
+  var SIL_NEED = IOS && !(window.wnbEnv && window.wnbEnv.session && window.wnbEnv.session.set === 'playback');
+  function silPlay() {
+    if (!SIL_NEED || document.hidden) return;
+    try {
+      if (!sil.a) {
+        sil.a = new Audio(silentWav()); sil.a.loop = true; sil.a.setAttribute('playsinline', ''); sil.a.preload = 'auto';
+      }
+      sil.want = true;
+      if (sil.a.paused) { var p = sil.a.play(); if (p && p.catch) p.catch(function (e) { sil.err = String((e && e.name) || e); }); }
+    } catch (e) { sil.err = String((e && e.name) || e); }
+  }
+  // контексты звука (движок Godot и музыка страницы; учёт window.wnbCtxs — всегда, 30.11): поднять после «interrupted»
+  // и после нашей паузы при скрытой вкладке
+  function wakeAll() {
+    (window.wnbCtxs || []).forEach(function (c) {
+      if (c.state !== 'running' && c.state !== 'closed') { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    });
+  }
+  // 30.11 (аудит, Б2): вкладка скрыта / страница уходит — фоновая петля и эффекты движка не должны звучать: контексты на
+  // паузу (возврат — wakeAll при visibilitychange/pageshow или при первом жесте)
+  function suspendAll() {
+    (window.wnbCtxs || []).forEach(function (c) {
+      if (c.state === 'running') { try { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    });
+  }
+  function gesture() { wake(); wakeAll(); silPlay(); try { route(); } catch (e) {} tryPlay(); }
+  function away() {
+    if (sil.a) { try { sil.a.pause(); } catch (e) {} }
+    if (mus.a) { try { mus.a.pause(); } catch (e) {} }
+    if (bf.node) { bufStop(); bf.state = 'paused'; }   // с начала дорожки при возврате (как элемент после паузы — почти)
+    suspendAll();
+  }
+  ['pointerdown', 'keydown', 'touchend', 'mousedown'].forEach(function (e) { document.addEventListener(e, gesture, true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) away(); else { wake(); wakeAll(); if (sil.want) silPlay(); tryPlay(); bufRetry(); }
+  });
+  // iOS: при уходе со страницы и блокировке экрана visibilitychange приходит не всегда — пауза и на pagehide
+  window.addEventListener('pagehide', away);
+  window.addEventListener('pageshow', function () { if (!document.hidden) { wake(); wakeAll(); if (sil.want) silPlay(); tryPlay(); bufRetry(); } });
+  window.wnbSilent = function () { return SIL_NEED ? (sil.a ? (sil.a.paused ? 'пауза' : 'играет') + (sil.err ? ' ' + sil.err : '') : 'ждёт жеста') : 'не нужен'; };
+  // какой путь держит Web Audio при беззвучном режиме iPhone (28.11: у коллеги он включён): для плашки ?diag=1
+  window.wnbSessionPath = function () {
+    var e = window.wnbEnv || {};
+    if (!IOS) return 'не iOS — не нужен';
+    if (e.session && e.session.set === 'playback') return 'ПУТЬ 1: audioSession.type = playback';
+    return 'ПУТЬ 2: тихий элемент — ' + window.wnbSilent() + (e.session && e.session.has ? ' (audioSession есть, type не встал: ' +
+      (e.session.set || '?') + (e.session.err ? ', ' + e.session.err : '') + ')' : ' (audioSession нет)');
+  };
+  window.wnbMusic = {
+    play: function (u) {
+      mus.want = true;
+      if (BUF) { mus.src = u; bufPlay(u); return; }
+      var a = el(); if (mus.src !== u) { mus.src = u; a.src = u; } tryPlay();
+    },
+    stop: function () { mus.want = false; if (mus.a) mus.a.pause(); if (bf.node) { bufStop(); bf.state = 'stopped'; } },
+    // вход на экран с той же темой (Audio.scene): дорожка буфера не скачалась — качать заново (R9)
+    retry: function () { bufRetry(); },
+    volume: function (v) { mus.vol = Math.max(0, Math.min(1, +v || 0)); if (!BUF) el(); applyVol(); },
+    state: function () {
+      if (BUF) return (bf.node ? 'playing' : 'paused') + ' ' + mus.src;
+      return mus.a ? ((mus.a.paused ? 'paused' : 'playing') + ' ' + mus.src) : 'none';
+    },
+    // проверка (web_smoke music): как сейчас ведётся громкость
+    info: function () {
+      var g = null, ev = null;
+      if (BUF) {
+        try { if (bf.gain) g = +bf.gain.gain.value.toFixed(4); } catch (e) {}
+        return JSON.stringify({ mode: 'buffer', force: GAIN, vol: +mus.vol.toFixed(4), gain: g, state: bf.state,
+          pos: bf.node && bf.dur ? +(((bf.ctx.currentTime - (bf.t0 || 0)) % bf.dur)).toFixed(1) : null,
+          dur: +(bf.dur || 0).toFixed(1), ctx: bf.ctx ? bf.ctx.state : '', err: mus.err, src: mus.src,
+          playing: !!bf.node });
+      }
+      try { if (mus.gain) g = +mus.gain.gain.value.toFixed(4); } catch (e) {}
+      try { if (mus.a) ev = +mus.a.volume.toFixed(4); } catch (e) {}
+      return JSON.stringify({ mode: mus.gain ? 'gain' : 'element', want_gain: wantGain(), force: GAIN,
+        settable: mus.settable, muted: mus.muted, el_muted: mus.a ? !!mus.a.muted : null, vol: +mus.vol.toFixed(4),
+        el_vol: ev, gain: g, ctx: mus.ctx ? mus.ctx.state : '', err: mus.err, routes: mus.routes,
+        route_state: mus.route_state, built: mus.built_at, playing: mus.a ? !mus.a.paused : false });
+    }
+  };
+  window.wnbMusicCtx = function () { return BUF ? bf.ctx : mus.ctx; };
 
-    </script>
+  // --- буфер обмена: Godot копирует через navigator.clipboard.writeText (DisplayServer.clipboard_set), ответ браузера
+  // игре не доходит. В рамке чужого сайта (страница WordPress) запись разрешена, только если у <iframe> есть
+  // allow="clipboard-write"; иначе (старый блок, Safari, запрет браузера) — отказ. Тогда — запасной путь
+  // document.execCommand('copy') через скрытое поле; не вышло и он — window.wnbClip.state = 'fail', и autoload/web.gd
+  // переводит окно «Скопировано ✔» в «не удалось» (код или ссылка показываются целиком — переписать).
+  var clip = window.wnbClip = { n: 0, state: '', err: '' };
+  function legacyCopy(t) {
+    var ok = false, a = document.activeElement, ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    try { ta.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    try { if (a && a.focus) a.focus(); } catch (e) {}
+    return !!ok;
+  }
+  try {
+    var cbd = navigator.clipboard;
+    if (cbd && cbd.writeText) {
+      var wt = cbd.writeText.bind(cbd);
+      cbd.writeText = function (t) {
+        var n = ++clip.n;
+        clip.state = 'pending'; clip.err = '';
+        return wt(t).then(function (r) { if (n === clip.n) clip.state = 'ok'; return r; }, function (e) {
+          var ok = legacyCopy(t);
+          if (n === clip.n) { clip.state = ok ? 'fallback' : 'fail'; clip.err = String((e && e.name) || e); }
+          if (ok) return undefined;
+          throw e;
+        });
+      };
+    }
+  } catch (e) {}
 
+  // --- поле ввода кода поверх холста (окно «Вставить код» и имя в конструкторе ссылки): настоящее <input>, чтобы на
+  // телефоне появлялась экранная клавиатура и работала вставка долгим нажатием. Игра рисует рамку, текст — здесь.
+  var fld = { el: null, enter: 0, esc: 0, key: '', at: null };
+  // координаты игры (пиксели буфера холста) → CSS страницы; зовётся и при смене размера холста (wnbView)
+  function place() {
+    var f = fld.el, a = fld.at;
+    if (!f || !a || f.style.display === 'none') return;
+    var c = document.getElementById('canvas'), r = c.getBoundingClientRect();
+    var kx = r.width / (c.width || 1), ky = r.height / (c.height || 1);
+    f.style.left = (r.left + a[0] * kx) + 'px'; f.style.top = (r.top + a[1] * ky) + 'px';
+    f.style.width = (a[2] * kx) + 'px'; f.style.height = (a[3] * ky) + 'px';
+    f.style.fontSize = Math.max(12, a[4] * ky) + 'px';
+  }
+  window.wnbField = {
+    relayout: place,
+    show: function (key, x, y, w, h, value, maxLen, ph, fontPx) {
+      var f = fld.el;
+      if (!f) {
+        f = fld.el = document.createElement('input');
+        f.id = 'wnb-field'; f.type = 'text'; f.autocomplete = 'off'; f.spellcheck = false;
+        f.setAttribute('autocapitalize', 'off'); f.setAttribute('autocorrect', 'off');
+        f.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { fld.enter++; e.preventDefault(); }
+          else if (e.key === 'Escape') { fld.esc++; e.preventDefault(); }
+          e.stopPropagation();
+        });
+        f.addEventListener('keyup', function (e) { e.stopPropagation(); });
+        document.body.appendChild(f);
+      }
+      fld.at = [x, y, w, h, fontPx];
+      f.maxLength = maxLen; f.placeholder = ph || '';
+      f.setAttribute('aria-label', ph || key);
+      if (fld.key !== key) f.style.display = 'block';
+      place();
+      if (fld.key !== key) {
+        fld.key = key; f.value = value || ''; fld.enter = 0; fld.esc = 0;
+        var coarse = window.wnbEnv ? window.wnbEnv.touch : (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+        if (!coarse) setTimeout(function () { f.focus(); }, 0);   // на телефоне клавиатуру открывает касание
+      }
+    },
+    hide: function () {
+      if (fld.el) { fld.el.style.display = 'none'; fld.el.blur(); fld.el.readOnly = false; fld.el.style.background = ''; }
+      fld.key = '';
+      var c = document.getElementById('canvas'); if (c) c.focus();
+    },
+    // буфер обмена недоступен (autoload/web.gd _clip_check): код/ссылка — в поле только для чтения, выделено целиком
+    // (Ctrl+C или долгое нажатие); непрозрачный фон — под полем игра рисует обрезанную строку
+    showCopy: function (key, x, y, w, h, value, fontPx) {
+      window.wnbField.show(key, x, y, w, h, value, value.length + 1, '', fontPx);
+      var f = fld.el;
+      f.readOnly = true; f.style.background = '#0c0c12';
+      setTimeout(function () { try { f.focus(); f.select(); } catch (e) {} }, 0);
+    },
+    hideKey: function (key) { if (fld.key === key) window.wnbField.hide(); },
+    // значение и счётчики Enter/Esc одним вызовом: JSON
+    poll: function () {
+      var r = JSON.stringify({ v: fld.el ? fld.el.value : '', enter: fld.enter, esc: fld.esc });
+      fld.enter = 0; fld.esc = 0;
+      return r;
+    },
+    set: function (v) { if (fld.el) fld.el.value = v; }
+  };
+
+  // --- поле комментария окна замечания на сенсорном экране (как window.wnbText в game.py): <textarea> поверх рамки
+  // поля игры — касание открывает экранную клавиатуру (поле Godot её не вызывает). Текст — опросом в игру (poll),
+  // клавиши поля до игры не доходят. Прячется, когда окно закрыто или поверх него справка/настройки.
+  var txt = { el: null, key: '', at: null };
+  function placeText() {
+    var t = txt.el, a = txt.at;
+    if (!t || !a || t.style.display === 'none') return;
+    var c = document.getElementById('canvas'), r = c.getBoundingClientRect();
+    var kx = r.width / (c.width || 1), ky = r.height / (c.height || 1);
+    t.style.left = (r.left + a[0] * kx) + 'px'; t.style.top = (r.top + a[1] * ky) + 'px';
+    t.style.width = (a[2] * kx) + 'px'; t.style.height = (a[3] * ky) + 'px';
+    t.style.fontSize = Math.max(14, a[4] * ky) + 'px';
+  }
+  window.wnbText = {
+    relayout: placeText,
+    // key — окно (новое окно — новый текст value); x, y, w, h, fontPx — пиксели буфера холста
+    show: function (key, x, y, w, h, value, maxLen, label, fontPx) {
+      var t = txt.el;
+      if (!t) {
+        t = txt.el = document.createElement('textarea');
+        t.id = 'wnb-text'; t.spellcheck = true;
+        ['keydown', 'keyup', 'keypress'].forEach(function (n) {
+          t.addEventListener(n, function (e) { e.stopPropagation(); });   // клавиши — тексту, не игре
+        });
+        document.body.appendChild(t);
+      }
+      txt.at = [x, y, w, h, fontPx];
+      t.maxLength = maxLen;
+      t.setAttribute('aria-label', label || 'Comment');
+      if (txt.key !== key) { txt.key = key; t.value = value || ''; }
+      if (t.style.display !== 'block') t.style.display = 'block';
+      placeText();
+    },
+    hide: function () {
+      var t = txt.el;
+      if (t && t.style.display !== 'none') {
+        var had = document.activeElement === t;
+        t.style.display = 'none'; t.blur();
+        var c = document.getElementById('canvas'); if (had && c) c.focus();
+      }
+    },
+    close: function () { window.wnbText.hide(); txt.key = ''; },
+    poll: function () { return txt.el ? txt.el.value : ''; },
+    set: function (v) { if (txt.el) txt.el.value = v; },
+    state: function () {
+      var t = txt.el;
+      return t ? { shown: t.style.display === 'block', value: t.value, key: txt.key,
+                   rect: (function (b) { return [b.left, b.top, b.width, b.height]; })(t.getBoundingClientRect()) } : null;
+    }
+  };
+
+  // --- язык страницы (заслонка, кнопки, заставка): до загрузки игры — последний язык игры (localStorage) или язык
+  // браузера (ru → русский, иначе английский); игра сообщает свой через wnbLang(code) (autoload/web.gd).
+  var TXT = {
+    ru: { phone: 'Поверни телефон боком, чтобы играть', dev: 'Поверни планшет боком, чтобы играть',
+          anyway: 'Играть так (книжная ориентация)', full: 'Полный экран', exit: 'Выйти из полного экрана',
+          exitEsc: '\u2716 Выйти из полного экрана (Esc)', f11: 'Нажми F11 (или Esc), чтобы выйти из полного экрана',
+          load: 'Загружаю мастерскую…', start: 'Запуск…', fail: 'Игра не запустилась.',
+          stall: 'Загрузка остановилась — похоже, прервалась сеть.', retry: 'Пробую ещё раз…',
+          reload: 'Обновить страницу', hint: 'Если не помогает — проверь интернет и обнови страницу ещё раз.' },
+    en: { phone: 'Turn your phone sideways to play', dev: 'Turn your device sideways to play',
+          anyway: 'Play in portrait anyway', full: 'Fullscreen', exit: 'Exit fullscreen',
+          exitEsc: '\u2716 Exit fullscreen (Esc)', f11: 'Press F11 (or Esc) to leave full screen',
+          load: 'Loading the workshop…', start: 'Starting…', fail: 'The game could not start.',
+          stall: 'Loading has stopped — the connection seems to have dropped.', retry: 'Trying again…',
+          reload: 'Reload', hint: 'If it does not help, check your connection and reload once more.' }
+  };
+  var lang = '';
+  try { lang = localStorage.getItem('wnb-godot:lang') || ''; } catch (e) { lang = ''; }
+  if (!TXT[lang]) lang = /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en';
+  var langCbs = [];
+  window.wnbT = function (k) { return TXT[lang][k] || TXT.en[k] || k; };
+  window.wnbOnLang = function (f) { langCbs.push(f); f(); };
+  window.wnbLang = function (code) {
+    if (!TXT[code]) return;
+    try { localStorage.setItem('wnb-godot:lang', code); } catch (e) {}
+    if (code === lang) return;
+    lang = code;
+    document.documentElement.lang = code;
+    langCbs.forEach(function (f) { try { f(); } catch (e) {} });
+  };
+  window.wnbLangNow = function () { return lang; };
+  document.documentElement.lang = lang;
+
+  // --- потолок разрешения холста: ?res=N — высота игровой картинки 16:9 в пикселях холста (0 — без потолка).
+  // Буфер холста = CSS-размер × effDpr() (считает wnbView ниже: политика холста 0, Godot размер не трогает); если
+  // картинка выходит выше потолка, effDpr меньше настоящего, CSS-размер тот же, браузер растягивает. По умолчанию —
+  // RES_DEFAULT и не ниже 1 (только убирает лишнее на экранах с большой плотностью); с ?res= — как задано.
+  // window.devicePixelRatio подменён тем же effDpr — чтобы и Godot (screen_get_scale) видел тот же масштаб.
+  var RES_DEFAULT = 1080;
+  // разбор строгий: целое 360…4320 или 0; иначе (1e3, 0.5, мусор) — по умолчанию (раньше «1e3» читалось как 1 —
+  // холст 320×180, «0.5» — как 0)
+  var qr = /[?&]res=([^&#]*)/.exec(location.search);
+  if (qr && !(/^\d{1,5}$/.test(qr[1]) && (+qr[1] === 0 || (+qr[1] >= 360 && +qr[1] <= 4320)))) qr = null;
+  var res = qr ? +qr[1] : RES_DEFAULT;
+  var dprDesc = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') ||
+                Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
+  function realDpr() { try { return (dprDesc && dprDesc.get ? dprDesc.get.call(window) : 1) || 1; } catch (e) { return 1; } }
+  // размер видимого окна — из wnbView (мерка по раскладке CSS); до её появления — innerWidth/innerHeight
+  function viewCss() { return window.wnbView ? window.wnbView.size() : [window.innerWidth, window.innerHeight]; }
+  function gameCssH() { var v = viewCss(); return Math.max(1, Math.min(v[1], v[0] * 9 / 16)); }
+  function effDpr() {
+    var d = realDpr();
+    if (res > 0 && gameCssH() * d > res) d = Math.max(qr ? 0.25 : 1, Math.min(d, res / gameCssH()));
+    return d;
+  }
+  try {
+    if (dprDesc && dprDesc.get && res > 0) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: effDpr });
+  } catch (e) {}
+  window.wnbRes = {
+    cap: res, real: realDpr, eff: effDpr,
+    dpr: function () {
+      var r = realDpr(), e = effDpr();
+      return 'dpr ' + (+r.toFixed(2)) + (Math.abs(e - r) > 0.001 ? '→' + (+e.toFixed(2)) + ' (res ' + res + ')' : '');
+    },
+    line: function () {
+      var r = realDpr(), e = effDpr();
+      return 'css ' + window.innerWidth + '\u00d7' + window.innerHeight + ' dpr ' + (+r.toFixed(2)) +
+        (Math.abs(e - r) > 0.001 ? '\u2192' + (+e.toFixed(2)) + ' (res ' + res + ')' : '');
+    }
+  };
+
+  // --- замечания игроков и итоги заданий в Google-таблицу — как в game.py (web_setup): тело — строка JSON от игры
+  // (autoload/feedback.gd py_dumps = json.dumps), fetch no-cors text/plain; сначала в очередь localStorage
+  // «wnb:outbox» (общая с pygame-версией, последние 20), убирается после ответа сервера; нет сети — дошлёт wnbFlush
+  // при следующем запуске.
+  function wnbQ(f) { try { var q = JSON.parse(localStorage.getItem('wnb:outbox') || '[]'); q = f(q);
+    localStorage.setItem('wnb:outbox', JSON.stringify(q.slice(-20))); } catch (e) {} }
+  function wnbPost(url, body) {
+    try { fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body })
+            .then(function () { wnbQ(function (q) { var i = q.indexOf(body); if (i >= 0) q.splice(i, 1); return q; }); })
+            .catch(function () {}); } catch (e) {}
+  }
+  window.wnbSend = function (url, body) { wnbQ(function (q) { q.push(body); return q; }); wnbPost(url, body); };
+  window.wnbQueue = function (body) { wnbQ(function (q) { if (q.indexOf(body) < 0) q.push(body); return q; }); };
+  window.wnbFlush = function (url) {
+    try { JSON.parse(localStorage.getItem('wnb:outbox') || '[]').forEach(function (b) { wnbPost(url, b); }); } catch (e) {}
+  };
+
+  // --- время загрузки: игра отмечает первый кадр титула (wnbMark('title')), страница — начало загрузки.
+  window.wnbTimes = { start: performance.now() };
+  window.wnbMark = function (k) { if (!(k in window.wnbTimes)) window.wnbTimes[k] = performance.now(); };
+})();
+</script>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<script id="wnb-goatcounter" data-goatcounter="https://wheelsandbones.goatcounter.com/count" data-goatcounter-settings='{"allow_frame": true}' async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<div id="wnb-vp" aria-hidden="true"></div>
+<noscript>Your browser does not support JavaScript.</noscript>
+<script>
+// Размер холста ведёт страница (пресет: html/canvas_resize_policy=0 — Godot берёт окно = canvas.width × canvas.height
+// и сам их не меняет). Раньше (политика 2) движок брал размер из window.innerWidth/innerHeight, а на телефоне после
+// полного экрана и поворота (Huawei Mate 20 Pro, Chrome) innerHeight оставался книжным (780 при 780×360): окно Godot
+// 780×780, картинка 16:9 уезжала вниз на 170 px. Теперь видимый размер — по раскладке CSS (#wnb-vp: position fixed,
+// inset 0), не больше visualViewport (кроме времени набора в поле — экранная клавиатура) и, на сенсорном экране, не
+// больше экрана (screen.width/height: короткая/длинная сторона по ориентации). Пересчёт — по событиям окна, экрана,
+// полного экрана, ResizeObserver, раз в 0,5 с и очередью попыток в течение 1,5 с после поворота/полного экрана.
+(function () {
+  'use strict';
+  var c = document.getElementById('canvas'), probe = document.getElementById('wnb-vp');
+  var touch = window.wnbEnv ? window.wnbEnv.touch : !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var framed = false; try { framed = window.parent !== window; } catch (e) { framed = true; }
+  var cur = { w: 0, h: 0 };
+  function orientName() {
+    var o = screen.orientation && screen.orientation.type;
+    if (o) return o;
+    if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90 ? 'landscape' : 'portrait';
+    return '';
+  }
+  function typing() { var a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'); }
+  function measure() {
+    var r = probe.getBoundingClientRect(), w = r.width, h = r.height;
+    if (!(w > 0 && h > 0)) {
+      var de = document.documentElement;
+      w = de.clientWidth || window.innerWidth; h = de.clientHeight || window.innerHeight;
+    }
+    var vv = window.visualViewport;
+    if (vv && vv.width > 0 && vv.height > 0 && !typing()) { w = Math.min(w, vv.width); h = Math.min(h, vv.height); }
+    // не больше экрана — только на странице самой игры или в полном экране: в рамке сайта (страница WordPress) её
+    // размер задаёт страница, и рамка 16:9 по ширине телефона бывает выше экрана (780×439 при 780×360) — иначе холст
+    // обрезался по экрану, а низ рамки пустовал
+    var sw = screen.width, sh = screen.height;
+    if (touch && sw > 0 && sh > 0 && (!framed || document.fullscreenElement || document.webkitFullscreenElement)) {
+      var lo = Math.min(sw, sh), hi = Math.max(sw, sh), o = orientName();
+      var land = o ? o.indexOf('landscape') === 0 : w > h;
+      if (land) { w = Math.min(w, hi); h = Math.min(h, lo); } else { w = Math.min(w, lo); h = Math.min(h, hi); }
+    }
+    return [Math.max(1, Math.floor(w)), Math.max(1, Math.floor(h))];
+  }
+  function fit() {
+    var m = measure();
+    cur.w = m[0]; cur.h = m[1];
+    var d = window.wnbRes ? window.wnbRes.eff() : (window.devicePixelRatio || 1);
+    var bw = Math.max(1, Math.round(m[0] * d)), bh = Math.max(1, Math.round(m[1] * d));
+    var sw = m[0] + 'px', sh = m[1] + 'px', changed = false;
+    if (c.style.width !== sw || c.style.height !== sh) { c.style.width = sw; c.style.height = sh; changed = true; }
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; changed = true; }   // Godot подхватит в кадре
+    if (changed && window.wnbField && window.wnbField.relayout) window.wnbField.relayout();
+    if (changed && window.wnbText && window.wnbText.relayout) window.wnbText.relayout();
+    if (diag) diagLine();
+    return changed;
+  }
+  var burstT = [];
+  function burst() {               // размеры на Android приходят с опозданием и по одному — проверить ещё несколько раз
+    burstT.forEach(clearTimeout);
+    burstT = [0, 60, 150, 300, 500, 750, 1000, 1500].map(function (t) { return setTimeout(fit, t); });
+  }
+  // ?fps=1 — замер для владельца: строка размеров страницы (diag) и кадры/с от игры (hud, wnbHud из autoload/web.gd).
+  // Обе — в чёрных полях по бокам игры 16:9 (телефон 19,5:9, широкое окно), по полю на каждую; без боковых полей — в
+  // полях сверху/снизу; без полей вовсе — узкой полосой у нижнего края картинки (ниже кнопок «НАЗАД» и т. п.).
+  var diag = null, hud = null, hudParts = [];
+  if (/[?&]fps(=(?!(0|no|off|false)(&|#|$))[^&#]*)?(&|#|$)/i.test(location.search)) {   // как Web.flag("fps")
+    diag = document.createElement('div'); diag.id = 'wnb-diag'; diag.setAttribute('aria-hidden', 'true');
+    hud = document.createElement('div'); hud.id = 'wnb-hud'; hud.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(diag); document.body.appendChild(hud);
+  }
+  function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function parts() {
+    var vv = window.visualViewport, g = window.wnbGodotSize || '?';
+    return ['inner ' + window.innerWidth + '×' + window.innerHeight,
+      'vv ' + (vv ? Math.round(vv.width) + '×' + Math.round(vv.height) : '-'),
+      'screen ' + screen.width + '×' + screen.height, 'css ' + cur.w + '×' + cur.h, 'buf ' + c.width + '×' + c.height,
+      'godot ' + g, 'fs ' + (fsOn() ? 1 : 0), (orientName() || '-').replace('-primary', '').replace('-secondary', '-2')];
+  }
+  function line() { return parts().join(' · '); }
+  function put(el, t, st) {
+    var k, all = { left: '', right: '', top: '', bottom: '', width: '', maxHeight: '', textAlign: 'left', transform: '',
+      fontSize: '' };
+    for (k in st) all[k] = st[k];
+    for (k in all) if (el.style[k] !== all[k]) el.style[k] = all[k];
+    if (el.textContent !== t) el.textContent = t;
+  }
+  function diagLine() {
+    if (!diag) return;
+    var W = cur.w, H = cur.h, s = Math.min(W / 1280, H / 720);
+    var gx = Math.floor((W - 1280 * s) / 2), gy = Math.floor((H - 720 * s) / 2);
+    var dp = parts(), hp = hudParts.slice();
+    if (window.wnbRes && wnbRes.dpr) hp.push(wnbRes.dpr());
+    var mode;
+    if (gx >= 40) {               // поля по бокам: справа размеры, слева под кнопкой ⛶ (она по центру) — кадры/с
+      mode = 'side';             // узкое поле (телефон 19,5:9 — 50 px): мельче, чтобы «2220×1080» влезло в строку
+      var fz = Math.max(8, Math.min(10, (gx - 6) / 5.6)).toFixed(1) + 'px';
+      put(diag, dp.join('\n'), { right: '0px', top: '0px', width: gx + 'px', maxHeight: '100%', fontSize: fz });
+      put(hud, hp.join('\n'), { left: '0px', bottom: '0px', width: gx + 'px', maxHeight: 'calc(50% - 26px)',
+        fontSize: fz });
+    } else if (gy >= 26) {        // поля сверху и снизу (книжная, 4:3)
+      mode = 'tb';
+      put(diag, dp.join(' · '), { left: '0px', right: '0px', top: '0px', maxHeight: gy + 'px', textAlign: 'center' });
+      put(hud, hp.join(' · '), { left: '0px', right: '0px', bottom: '0px', maxHeight: gy + 'px', textAlign: 'center' });
+    } else {                      // полей нет: вверху картинки, в середине шапки (30.11, аудит Б7: у нижнего края теперь
+      mode = 'strip';            // плитки инструментов) — правее «назад» (x 56), левее «Я НЕ СОГЛАСЕН»/значков (x 830)
+      var x0 = Math.max(0, gx) + Math.round(56 * s), ww = Math.round(387 * s), t0 = Math.max(0, gy) + 'px';
+      put(hud, hp.join(' · '), { left: x0 + 'px', top: t0, width: ww + 'px', maxHeight: '2.6em' });
+      put(diag, dp.join(' · '), { left: (x0 + ww) + 'px', top: t0, width: ww + 'px', maxHeight: '2.6em', textAlign: 'right' });
+    }
+    if (diag.getAttribute('data-mode') !== mode) { diag.setAttribute('data-mode', mode); hud.setAttribute('data-mode', mode); }
+  }
+  window.wnbHud = function (p) { hudParts = p || []; diagLine(); };
+  window.wnbView = { size: function () { return cur.w > 0 ? [cur.w, cur.h] : measure(); }, fit: fit, burst: burst, line: line };
+
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', burst);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', burst);
+  document.addEventListener('fullscreenchange', burst); document.addEventListener('webkitfullscreenchange', burst);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(probe);
+  document.addEventListener('focusout', function () { setTimeout(fit, 0); });   // поле кода закрыто — снова по vv
+  setInterval(fit, 500);
+})();
+</script>
+<div id="wnb-live" aria-live="assertive" role="status"></div>
+<div id="wnb-load">
+  <div class="t">Wheels &amp; Bones</div>
+  <progress id="wnb-bar"></progress>
+  <div class="m" id="wnb-msg"></div>
+  <div class="e" id="wnb-err"></div>
+  <button type="button" id="wnb-reload"></button>
+</div>
+<script>
+// Сенсорный экран (как web_setup_touch в game.py): на телефоне в книжной ориентации — заслонка «поверни боком»
+// (планшет — с кнопкой «играть так»), по первому касанию на телефоне — полный экран и альбомная ориентация; кнопка
+// полного экрана ⛶/✖ у левого края; на компьютере — «✖ Выйти из полного экрана (Esc)» внизу при полном экране.
+// Пока заслонка видна, игра на паузе и не рисует кадры (wnbOnCover → autoload/web.gd). Работает и во время загрузки.
+(function () {
+  'use strict';
+  var T = window.wnbT;
+  var de = document.documentElement;
+  var touch = window.wnbEnv ? window.wnbEnv.touch : !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var isFs = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
+  var canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+  var inFrame = false; try { inFrame = window.parent !== window; } catch (e) { inFrame = true; }
+  var cover = { on: false, cbs: [] };
+  window.wnbCover = function () { return cover.on; };
+  window.wnbOnCover = function (cb) { cover.cbs.push(cb); try { cb(cover.on); } catch (e) {} };
+  function setCover(v) {
+    if (v === cover.on) return;
+    cover.on = v;
+    cover.cbs.forEach(function (cb) { try { cb(v); } catch (e) {} });
+    if (!v && window.wnbView) window.wnbView.burst();          // игра снова видна — размер холста перепроверить
+  }
+  function full() {
+    var f = de.requestFullscreen || de.webkitRequestFullscreen;
+    if (isFs() || !f) return;
+    try {
+      var p = f.call(de);
+      if (p && p.then) p.then(function () {
+        if (window.wnbView) window.wnbView.burst();
+        try {
+          var l = screen.orientation.lock('landscape');
+          if (l && l.then) l.then(function () { if (window.wnbView) window.wnbView.burst(); }, function () {});
+        } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function exitFs() { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) ex.call(document); }
+
+  // выход из полного экрана: компьютер — надпись внизу (и при F11); сенсорный — ✖ слева, если нет кнопки ⛶
+  if (document.exitFullscreen || document.webkitExitFullscreen) {
+    var x = document.createElement('button'); x.id = 'wnb-exitfs'; x.type = 'button';
+    if (touch) x.className = 'touch';
+    var big = function () { return !touch && innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2; };
+    var cv = function () { var c = document.getElementById('canvas'); if (c) c.focus(); };   // клавиши — снова игре
+    x.onclick = function () {
+      setTimeout(cv, 0);
+      if (isFs()) { exitFs(); return; }
+      if (inFrame) { try { window.parent.postMessage({ wnb: 'exitfs' }, '*'); } catch (e) {} }   // сайт развернул iframe
+      if (touch) return;
+      x.textContent = T('f11');                                   // F11 браузера скриптом не снять
+      setTimeout(function () { x.textContent = T('exitEsc'); }, 4000);
+    };
+    document.body.appendChild(x);
+    // во фрейме сайта своя кнопка у обёртки — наша только при полном экране самого документа
+    var was = false, until = 0, edge = false, over = false;
+    var fsShow = function () {
+      var want = touch ? (isFs() && !document.getElementById('wnb-full')) : (isFs() || (!inFrame && big()));
+      if (!touch) {
+        if (want && !was) until = Date.now() + 4000;     // только что вошли в полный экран — подсказка на 4 с
+        was = want;
+        want = want && (Date.now() < until || edge || over);
+      }
+      var d = want ? 'block' : 'none';
+      if (x.style.display !== d) x.style.display = d;
+    };
+    if (!touch) {
+      document.addEventListener('mousemove', function (e) {
+        var e2 = e.clientY <= 6;
+        if (e2 !== edge) { edge = e2; fsShow(); }
+      }, true);
+      document.addEventListener('mouseleave', function () { if (edge) { edge = false; fsShow(); } });
+      x.addEventListener('mouseenter', function () { over = true; fsShow(); });
+      x.addEventListener('mouseleave', function () { over = false; fsShow(); });
+    }
+    window.wnbExitFs = { state: function () { return { until: until, edge: edge, over: over }; } };
+    document.addEventListener('fullscreenchange', fsShow); document.addEventListener('webkitfullscreenchange', fsShow);
+    window.addEventListener('resize', fsShow); setInterval(fsShow, 500); fsShow();
+    window.wnbOnLang(function () {
+      x.textContent = touch ? '\u2716' : T('exitEsc');
+      x.setAttribute('aria-label', T('exit'));
+    });
+  }
+  if (!touch) return;
+
+  var phone = Math.min(screen.width, screen.height) < 700;
+  var ov = document.createElement('div'); ov.id = 'wnb-rotate';
+  ov.innerHTML = '<div class="i" aria-hidden="true">&#x21BB;</div><div class="m" role="alert"></div>';
+  var pa = null, anyway = false;                 // планшет: «играть так» — до перезагрузки страницы
+  if (!phone) {
+    pa = document.createElement('button'); pa.id = 'wnb-portrait'; pa.type = 'button';
+    pa.onclick = function (e) { anyway = true; chk(); if (e) e.stopPropagation(); };
+    ov.appendChild(pa);
+  }
+  // касания по заслонке игре не достаются (кроме кнопки «играть так»)
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup'].forEach(function (n) {
+    ov.addEventListener(n, function (e) {
+      if (pa && (e.target === pa)) return;
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+    });
+  });
+  document.body.appendChild(ov);
+  // телефон — пока экран в книжной ориентации; планшет (любое сенсорное не-«телефон») — пока окно выше, чем шире
+  function chk() {
+    var show = phone ? (screen.height > screen.width && innerHeight > innerWidth * 0.9) : (!anyway && innerHeight > innerWidth);
+    ov.style.display = show ? 'flex' : 'none';
+    setCover(show);
+  }
+  window.addEventListener('resize', chk); window.addEventListener('orientationchange', chk);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', chk);
+  chk();
+  if (phone) window.addEventListener('touchend', full, { once: true, capture: true });
+
+  var b = null;
+  if (canFs) {
+    b = document.createElement('button'); b.id = 'wnb-full'; b.type = 'button';   // у левого края по центру
+    b.onclick = function () { if (isFs()) exitFs(); else full(); };
+    document.body.appendChild(b);
+  }
+  function texts() {
+    ov.querySelector('.m').textContent = T(phone ? 'phone' : 'dev');
+    if (pa) pa.textContent = T('anyway');
+    if (b) {
+      var on = isFs();                            // одна кнопка: вход ⛶ / выход ✖
+      b.textContent = on ? '\u2716' : '\u26F6';
+      b.setAttribute('aria-label', T(on ? 'exit' : 'full'));
+    }
+  }
+  document.addEventListener('fullscreenchange', texts); document.addEventListener('webkitfullscreenchange', texts);
+  window.wnbOnLang(texts);
+})();
+</script>
+<script src="wnb-engine-332bf379e9.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"wnb-engine-332bf379e9","experimentalVK":false,"fileSizes":{"wnb-engine-332bf379e9.wasm":39514754,"wnb-fb04634356.pck":10138776},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"wnb-fb04634356.pck"};
+try { window.wnbBuild = String(GODOT_CONFIG.mainPack || GODOT_CONFIG.executable || ''); } catch (e) {}
+const GODOT_THREADS_ENABLED = false;
+// Файл движка (wnb-engine-<хэш>.js) не загрузился — старая index.html из кеша ссылается на движок, которого после
+// выкладки уже нет: Engine не определён. Раньше здесь падал весь скрипт (ReferenceError) — вечная заставка без
+// автоповтора и кнопки (обзор 26.11, E5); теперь — сторож ниже: два автоповтора с обновлением index.html, потом кнопка.
+const engine = typeof Engine === 'function' ? new Engine(GODOT_CONFIG) : null;
+(function () {
+  const load = document.getElementById('wnb-load');
+  const bar = document.getElementById('wnb-bar');
+  const msg = document.getElementById('wnb-msg');
+  const errBox = document.getElementById('wnb-err');
+  const rel = document.getElementById('wnb-reload');
+  msg.textContent = wnbT('load');
+  // Сторож загрузки: полоса не двигается STALL_S секунд (оборвался .wasm/.pck, а загрузчик Godot молча ждёт) или
+  // загрузчик не дошёл до игры за LATE_S после того, как всё скачано, — сообщение и кнопка «Обновить страницу».
+  // До двух раз страница перезагружается сама (счётчик в sessionStorage, сброс — когда игра запустилась). Перезагрузка
+  // сначала обновляет index.html в кеше браузера (fetch cache: 'reload') — после выкладки новой версии старая страница
+  // из кеша ссылалась на пакет, которого уже нет (500/404), и «Обновить» её бы не сменила. ?stall=N — порог (проверка).
+  const qs = /[?&]stall=(\d+)/.exec(location.search);
+  const STALL_S = qs ? Math.max(2, +qs[1]) : 25, LATE_S = qs ? Math.max(4, 2 * +qs[1]) : 60, AUTO = 2;
+  const RKEY = 'wnb-godot:autoreload';
+  let tries = 0;
+  try { tries = +sessionStorage.getItem(RKEY) || 0; } catch (e) { tries = 0; }
+  let lastCur = -1, lastT = performance.now(), allIn = false, done = false, stopped = false;
+  window.wnbLoad = { stalled: false, tries: tries, state: function () { return { stalled: this.stalled, tries: tries,
+    msg: msg.textContent, err: errBox.textContent, reload: rel.style.display === 'inline-block' }; } };
+  function hard() {
+    rel.disabled = true;
+    const go = function () { location.reload(); };
+    try {
+      fetch(location.href, { cache: 'reload' }).then(go, go);
+      setTimeout(go, 4000);
+    } catch (e) { go(); }
+  }
+  function showReload() {
+    rel.textContent = wnbT('reload');
+    rel.style.display = 'inline-block';
+    rel.onclick = function () { try { sessionStorage.removeItem(RKEY); } catch (e) {} hard(); };
+  }
+  function fail(err, auto) {
+    if (done || stopped) return;
+    console.error(err);
+    if (auto && tries < AUTO) { stall(); return; }     // пакет не скачался (500/404 — старая страница из кеша?) — ещё раз
+    stopped = true;
+    errBox.textContent = (err && err.message) ? err.message : String(err || 'An unknown error occurred.');
+    errBox.style.display = 'block';
+    msg.textContent = wnbT('fail');
+    showReload();
+  }
+  function stall() {
+    if (done || stopped) return;
+    window.wnbLoad.stalled = true;
+    if (tries < AUTO) {
+      stopped = true;
+      try { sessionStorage.setItem(RKEY, String(tries + 1)); } catch (e) {}
+      msg.textContent = wnbT('retry');
+      hard();
+      return;
+    }
+    stopped = true;
+    msg.textContent = wnbT('stall');
+    errBox.textContent = wnbT('hint');
+    errBox.style.display = 'block';
+    showReload();
+  }
+  const watch = setInterval(function () {
+    if (done) { clearInterval(watch); return; }
+    if (stopped) return;
+    const idle = (performance.now() - lastT) / 1000;
+    if (idle > (allIn ? LATE_S : STALL_S)) stall();
+  }, 1000);
+  if (!engine) {
+    fail(new Error('Game engine script did not load (' + GODOT_CONFIG.executable + '.js)'), true);
+    return;
+  }
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length !== 0) {
+    clearInterval(watch);
+    fail('Your browser is missing features the game needs:\n' + missing.join('\n'));
+    return;
+  }
+  engine.startGame({
+    onProgress: function (cur, total) {
+      if (cur !== lastCur) { lastCur = cur; lastT = performance.now(); }
+      allIn = total > 0 && cur >= total;
+      if (stopped) return;
+      if (cur > 0 && total > 0) {
+        bar.max = total; bar.value = cur;
+        msg.textContent = wnbT('load') + ' ' + (cur / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB';
+      } else {
+        bar.removeAttribute('value');
+      }
+    },
+  }).then(function () {
+    done = true;
+    try { sessionStorage.removeItem(RKEY); } catch (e) {}
+    window.wnbTimes.started = performance.now();
+    bar.max = 1; bar.value = 1;
+    msg.textContent = wnbT('start');
+    // заставка гаснет, когда игра нарисовала титул (или через 4 с — что раньше)
+    const t0 = performance.now();
+    (function wait() {
+      if (window.wnbTimes.title || performance.now() - t0 > 4000) {
+        load.style.opacity = '0';
+        setTimeout(function () { load.remove(); }, 700);
+        return;
+      }
+      setTimeout(wait, 100);
+    })();
+  }, function (e) { fail(e, true); });
+}());
+</script>
 </body>
 </html>
+
