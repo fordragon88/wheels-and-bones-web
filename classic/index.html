@@ -305,7 +305,24 @@ function show_infobox() {
     font: bold 18px sans-serif; text-align: center; box-shadow: 0 4px 24px #000; top: 9vh !important; }
   @media (max-height: 480px) { #wnb-splash .s { display: none; } #wnb-splash { padding-bottom: 3vh; } #wnb-splash .t { margin-bottom: 4px; } }
 </style>
-<script id="wnb-goatcounter" data-goatcounter="https://wheelsandbones.goatcounter.com/count" data-goatcounter-settings='{"allow_frame": true}' async src="//gc.zgo.at/count.js"></script></head>
+<script id="wnb-goatcounter" data-goatcounter="https://wheelsandbones.goatcounter.com/count">(function(){var d=document,l=location,w=window,ep=d.currentScript.getAttribute('data-goatcounter');
+function skip(){if(!w.wnbCountLocal&&/(localhost$|^127\.|^10\.|^172\.(1[6-9]|2[0-9]|3[0-1])\.|^192\.168\.|^0\.0\.0\.0$)/.test(l.hostname))return'localhost';
+if(l.protocol==='file:')return'localfile';
+if(/^\/wheels-and-bones-test(\/|$)/.test(l.pathname))return'test';
+try{if(localStorage.getItem('skipgc')==='t')return'skipgc'}catch(e){}
+return''}
+function ref(){try{return d.referrer?new URL(d.referrer).origin+'/':''}catch(e){return''}}
+function url(){var n=navigator,q={p:l.pathname||'/',r:ref(),t:d.title,s:w.screen?w.screen.width:'',
+b:(w.callPhantom||w._phantom||w.phantom)?150:w.__nightmare?151:n.webdriver?153:0,
+rnd:Math.random().toString(36).substr(2,5)},a=[],k;
+for(k in q)if(q[k]!=='')a.push(encodeURIComponent(k)+'='+encodeURIComponent(q[k]));
+return ep+'?'+a.join('&')}
+function count(){if(skip())return;var u=url(),n=navigator;
+if(!(n.sendBeacon&&n.sendBeacon(u))){var i=new Image();i.src=u}}
+w.wnbCount={url:url,skip:skip};
+try{if(l.hash==='#toggle-goatcounter'){if(localStorage.getItem('skipgc')==='t'){localStorage.removeItem('skipgc');alert('GoatCounter tracking is now ENABLED in this browser.')}else{localStorage.setItem('skipgc','t');alert('GoatCounter tracking is now DISABLED in this browser.')}}}catch(e){}
+if(!('visibilityState'in d)||d.visibilityState==='visible')count();
+else d.addEventListener('visibilitychange',function f(){if(d.visibilityState!=='visible')return;d.removeEventListener('visibilitychange',f);count()})})();</script></head>
 
 <body><div id="wnb-splash"><div class="t">Wheels &amp; Bones</div><div class="s">Loading the workshop… about 14 MB, usually 20–40 seconds. Nothing to install — the game runs right here in your browser.</div><progress id="wnb-sp-bar" max="100" value="0"></progress><div class="m" id="wnb-sp-msg">Downloading…</div></div><script>(function(){var sp=document.getElementById("wnb-splash");function tick(){if(window.wnbState){sp.style.opacity="0";setTimeout(function(){sp.remove();},800);return;}var p=document.getElementById("progress"),st=document.getElementById("status"),ib=document.getElementById("infobox"),bar=document.getElementById("wnb-sp-bar"),msg=document.getElementById("wnb-sp-msg");if(p&&p.max&&p.value>0){bar.max=p.max;bar.value=p.value;}else{bar.removeAttribute("value");}var txt=(ib&&ib.offsetParent!==null&&ib.innerText)||(st&&st.innerText)||"";if(/Ready/i.test(txt)){txt="Ready — click or tap anywhere to start";bar.max=100;bar.value=100;}if(txt)msg.textContent=txt;setTimeout(tick,250);}tick();})();</script><script id="wnb-fit">(function(){var key="",tries=0;function bad(){var c=document.getElementById("canvas");if(!c||!c.width||!c.height||!(parseFloat(c.style.width)>0))return false;var W=window.innerWidth,H=window.innerHeight,r=c.getBoundingClientRect();if(W<50||H<50)return false;return r.left<-2||r.top<-2||r.right>W+2||r.bottom>H+2||(r.width<W-3&&r.height<H-3);}function fit(){if(typeof window_resize!=="function")return;var k=window.innerWidth+"x"+window.innerHeight;if(k!==key){key=k;tries=0;}if(bad()&&tries<3){tries++;window.wnbFitFixed=(window.wnbFitFixed||0)+1;window_resize();}}setInterval(fit,500);["orientationchange","fullscreenchange","webkitfullscreenchange"].forEach(function(e){window.addEventListener(e,function(){key="";setTimeout(fit,350);setTimeout(fit,1200);});});if(window.visualViewport)visualViewport.addEventListener("resize",function(){setTimeout(fit,350);});})();</script>
 
